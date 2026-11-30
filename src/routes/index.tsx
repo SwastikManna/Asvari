@@ -11,13 +11,13 @@ import { RouteError } from "@/components/RouteError";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "LyricFlow — Karaoke-style synced lyrics for any song" },
+      { title: "Asvari — Karaoke-style synced lyrics for any song" },
       {
         name: "description",
         content:
           "Upload a song and get karaoke-style lyrics that highlight word by word as it plays. Switch between the original script, Latin-letter pronunciation, and optional translations.",
       },
-      { property: "og:title", content: "LyricFlow — Karaoke-style synced lyrics for any song" },
+      { property: "og:title", content: "Asvari — Karaoke-style synced lyrics for any song" },
       { property: "og:url", content: "https://lyricflow-swastik.lovable.app/" },
       { property: "og:type", content: "website" },
       {
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:image", content: "https://lyricflow-swastik.lovable.app/og-image.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "LyricFlow — Karaoke-style synced lyrics for any song" },
+      { name: "twitter:title", content: "Asvari — Karaoke-style synced lyrics for any song" },
       {
         name: "twitter:description",
         content: "Turn any song into a karaoke experience with word-by-word synced lyrics, romanization, and translation.",
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebApplication",
-          name: "LyricFlow",
+          name: "Asvari",
           url: "https://lyricflow-swastik.lovable.app/",
           description: "Follow song lyrics in the original script or as phonetic romanization, with optional translation and playback timing.",
           applicationCategory: "MultimediaApplication",
@@ -54,7 +54,7 @@ export const Route = createFileRoute("/")({
             "Lyrics timed to audio playback",
             "Editable lyric text and timing",
           ],
-          publisher: { "@type": "Organization", name: "LyricFlow" },
+          publisher: { "@type": "Organization", name: "Asvari" },
         }),
       },
     ],
@@ -88,7 +88,7 @@ function Home() {
           <span className="inline-flex size-7 items-center justify-center rounded-full border border-primary/40 text-primary">
             <AudioLines className="size-3.5" />
           </span>
-          Lyric<span className="text-primary">Flow</span>
+          <span className="text-primary">Asvari</span>
         </Link>
         <nav className="flex shrink-0 items-center gap-1 sm:gap-2">
           <AccountButton />
@@ -183,7 +183,7 @@ function Home() {
         <div className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-4">
           {[
             { number: "01", title: "Upload a track", copy: "Choose an MP3, MP4, WAV or M4A file up to 20 MB." },
-            { number: "02", title: "Review the lyrics", copy: "LyricFlow transcribes the vocals. Correct words or timing in the editor if needed." },
+            { number: "02", title: "Review the lyrics", copy: "Asvari transcribes the vocals. Correct words or timing in the editor if needed." },
             { number: "03", title: "Choose how to read", copy: "Follow the original script, Latin-letter pronunciation, or request a translation." },
           ].map((step) => (
             <article key={step.number} className="rounded-2xl border border-glass-border bg-glass/45 p-4 sm:p-5">

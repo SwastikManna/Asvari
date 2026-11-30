@@ -14,9 +14,9 @@ import { RouteError } from "@/components/RouteError";
 export const Route = createFileRoute("/edit/$songId")({
   head: () => ({
     meta: [
-      { title: "Edit lyrics — LyricFlow" },
+      { title: "Edit lyrics — Asvari" },
       { name: "description", content: "Fix lyric lines and timings, then align each word to the recording." },
-      { property: "og:title", content: "Edit lyrics — LyricFlow" },
+      { property: "og:title", content: "Edit lyrics — Asvari" },
       { property: "og:description", content: "Tweak lyric text and align the words to the recording." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

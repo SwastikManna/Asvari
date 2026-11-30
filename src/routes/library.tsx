@@ -29,14 +29,14 @@ const PAGE_SIZE = 40;
 export const Route = createFileRoute("/library")({
   head: () => ({
     meta: [
-      { title: "Your library — LyricFlow" },
-      { name: "description", content: "Every song you've uploaded to LyricFlow, ready to play with lyrics timed to playback." },
-      { property: "og:title", content: "Your library — LyricFlow" },
+      { title: "Your library — Asvari" },
+      { name: "description", content: "Every song you've uploaded to Asvari, ready to play with lyrics timed to playback." },
+      { property: "og:title", content: "Your library — Asvari" },
       { property: "og:url", content: "https://lyricflow-swastik.lovable.app/library" },
       { property: "og:description", content: "Your saved songs with lyrics timed to playback." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Your library — LyricFlow" },
+      { name: "twitter:title", content: "Your library — Asvari" },
       { name: "twitter:description", content: "Your saved songs with lyrics timed to playback." },
       { name: "robots", content: "noindex,follow" },
     ],
@@ -139,7 +139,7 @@ function LibraryPage() {
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
         <Link to="/" className="inline-flex shrink-0 items-center gap-2 font-display text-base font-semibold tracking-tight sm:text-lg">
           <AudioLines className="size-5 shrink-0 text-primary" />
-          LyricFlow
+          Asvari
         </Link>
         <div className="flex items-center gap-2">
         <AccountButton />
@@ -184,7 +184,7 @@ function LibraryPage() {
                 ref={backupInput}
                 type="file"
                 accept="application/json,.json"
-                aria-label="Choose a LyricFlow library access backup"
+                aria-label="Choose an Asvari library access backup"
                 className="sr-only"
                 onChange={async (event) => {
                   const file = event.currentTarget.files?.[0];
@@ -193,7 +193,7 @@ function LibraryPage() {
                   try {
                     setPendingRestoreId(await readLibraryAccessBackup(file));
                   } catch {
-                    toast.error("That file isn’t a valid LyricFlow access backup.");
+                    toast.error("That file isn’t a valid Asvari access backup.");
                   }
                 }}
               />

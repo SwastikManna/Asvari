@@ -27,7 +27,7 @@ function srtTime(s: number) {
 export function toLrc(lyrics: SyncedLyrics, meta: { title: string; artist: string; duration?: number | undefined }, variant: ExportVariant = "original") {
   const head = [`[ti:${meta.title}]`, `[ar:${meta.artist}]`];
   if (meta.duration) head.push(`[length:${lrcTime(meta.duration).slice(0, 5)}]`);
-  head.push("[re:LyricFlow]");
+  head.push("[re:Asvari]");
   const body = [...lyrics.lines].sort((a, b) => a.start - b.start).map((l) => `[${lrcTime(l.start)}]${lineText(l, variant)}`);
   return [...head, ...body].join("\n") + "\n";
 }

@@ -8,7 +8,7 @@ export function RouteError() {
       role="alert"
     >
       <div className="max-w-md">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">LyricFlow</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">Asvari</p>
         <h1 className="mt-3 font-display text-2xl font-semibold">This page couldn’t load</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
           Something went wrong while opening this page. Try again, or return to your listening room.

@@ -10,10 +10,10 @@ import { RouteError } from "@/components/RouteError";
 export const Route = createFileRoute("/playlists/$playlistId")({
   head: () => ({
     meta: [
-      { title: "Playlist — LyricFlow" },
-      { name: "description", content: "Play your LyricFlow playlist in order with lyrics timed to every song." },
-      { property: "og:title", content: "Playlist — LyricFlow" },
-      { property: "og:description", content: "A LyricFlow playlist with synced lyrics." },
+      { title: "Playlist — Asvari" },
+      { name: "description", content: "Play your Asvari playlist in order with lyrics timed to every song." },
+      { property: "og:title", content: "Playlist — Asvari" },
+      { property: "og:description", content: "An Asvari playlist with synced lyrics." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },

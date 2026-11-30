@@ -1,6 +1,6 @@
 # Google Search Console setup
 
-LyricFlow emits a Google site verification meta tag when the public build-time
+Asvari emits a Google site verification meta tag when the public build-time
 variable `VITE_GOOGLE_SITE_VERIFICATION` is set. The value is the verification
 token from Google's HTML tag method, without the surrounding HTML.
 

@@ -9,17 +9,19 @@ import { RouteError } from "@/components/RouteError";
 export const Route = createFileRoute("/player/$songId")({
   head: () => ({
     meta: [
-      { title: "Live lyrics player — LyricFlow" },
+      { title: "Live lyrics player — Asvari" },
       {
         name: "description",
         content:
           "Follow timed lyrics as your song plays. Word-level highlighting is available when audio alignment is enabled.",
       },
-      { property: "og:title", content: "Live lyrics player — LyricFlow" },
+      { property: "og:title", content: "Live lyrics player — Asvari" },
       {
         property: "og:description",
         content: "Lyrics timed to your song, with optional word-level highlighting.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),

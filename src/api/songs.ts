@@ -124,7 +124,7 @@ export function downloadLibraryAccessBackup() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `lyricflow-library-access-${new Date().toISOString().slice(0, 10)}.json`;
+  link.download = `asvari-library-access-${new Date().toISOString().slice(0, 10)}.json`;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -140,7 +140,7 @@ export async function readLibraryAccessBackup(file: File): Promise<string> {
     typeof backup["deviceId"] !== "string" ||
     !/^[0-9a-f-]{36}$/i.test(backup["deviceId"])
   ) {
-    throw new Error("This file isn’t a valid LyricFlow library access backup.");
+    throw new Error("This file isn’t a valid Asvari library access backup.");
   }
   return backup["deviceId"];
 }

@@ -8,17 +8,21 @@ import { RouteError } from "@/components/RouteError";
 export const Route = createFileRoute("/processing/$songId")({
   head: () => ({
     meta: [
-      { title: "Analyzing your track — LyricFlow" },
+      { title: "Analyzing your track — Asvari" },
       {
         name: "description",
         content:
-          "LyricFlow transcribes your song and prepares phonetic lyrics with timestamps. Review and adjust timing in the editor.",
+          "Asvari transcribes your song and prepares phonetic lyrics with timestamps. Review and adjust timing in the editor.",
       },
-      { property: "og:title", content: "Analyzing your track — LyricFlow" },
+      { property: "og:title", content: "Analyzing your track — Asvari" },
       {
         property: "og:description",
         content: "Transcribing vocals and preparing phonetic lyrics with editable lyric timestamps.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Analyzing your track — Asvari" },
+      { name: "twitter:description", content: "Transcribing vocals and preparing phonetic lyrics with editable lyric timestamps." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -141,7 +145,7 @@ function ProcessingPage() {
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{song?.artist}</p>
         <p className="mt-3 max-w-sm text-xs leading-5 text-muted-foreground">
-          Keep this page open while LyricFlow prepares your lyrics. If analysis fails, you can retry without uploading the track again.
+          Keep this page open while Asvari prepares your lyrics. If analysis fails, you can retry without uploading the track again.
         </p>
       </div>
 
