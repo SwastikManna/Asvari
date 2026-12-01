@@ -65,7 +65,7 @@ export function AddToPlaylistMenu({ songId, className, label }: AddToPlaylistMen
       <DropdownMenuTrigger asChild>
         <button type="button" className={className} aria-label="Add to playlist" onClick={(e) => e.stopPropagation()}>
           <ListPlus className="size-4" aria-hidden />
-          {label && <span className="hidden sm:inline">{label}</span>}
+          {label && <span className="player-action-label">{label}</span>}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60" onClick={(e) => e.stopPropagation()}>

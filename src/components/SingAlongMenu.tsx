@@ -51,7 +51,7 @@ export function SingAlongMenu({ audio, className }: SingAlongMenuProps) {
       <PopoverTrigger asChild>
         <button type="button" className={cn(className, active && "text-primary")} aria-label="Sing along and speed">
           <Mic2 className="size-4" aria-hidden />
-          <span className="hidden sm:inline">Sing along</span>
+          <span className="player-action-label">Sing along</span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 space-y-5">

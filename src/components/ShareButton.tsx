@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link2 } from "lucide-react";
+import { Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { getDeviceId } from "@/api/songs";
 import { getSongSharedFn, setSongSharedFn } from "@/lib/share.functions";
@@ -47,8 +47,8 @@ export function ShareButton({ songId, className }: { songId: string; className?:
     >
       <DropdownMenuTrigger asChild>
         <button type="button" className={className} aria-label="Share">
-          <Link2 className="size-4" aria-hidden />
-          <span className="hidden sm:inline">Share</span>
+          <Share2 className="size-4" aria-hidden />
+          <span className="player-action-label">Share</span>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">

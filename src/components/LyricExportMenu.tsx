@@ -59,7 +59,7 @@ export function LyricExportMenu({ meta, lyrics, loadLyrics, translationLanguage,
         className={className ?? "inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-glass hover:text-foreground sm:size-10"}
       >
         <FileDown className="size-4" aria-hidden />
-        {label && <span>{label}</span>}
+        {label && <span className="player-action-label">{label}</span>}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>.LRC — music players</DropdownMenuLabel>

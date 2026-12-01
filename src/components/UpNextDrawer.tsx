@@ -10,9 +10,10 @@ interface UpNextDrawerProps {
   autoplay: boolean;
   onAutoplayChange: (value: boolean) => void;
   onSelect: (id: string) => void;
+  className?: string | undefined;
 }
 
-export function UpNextDrawer({ queue, currentId, autoplay, onAutoplayChange, onSelect }: UpNextDrawerProps) {
+export function UpNextDrawer({ queue, currentId, autoplay, onAutoplayChange, onSelect, className }: UpNextDrawerProps) {
   const index = queue.findIndex((item) => item.id === currentId);
   const upcoming = index >= 0 ? queue.slice(index + 1) : queue;
   const nextTitle = upcoming[0]?.title;
@@ -22,10 +23,11 @@ export function UpNextDrawer({ queue, currentId, autoplay, onAutoplayChange, onS
       <SheetTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center gap-2 rounded-full border border-glass-border bg-glass px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className={className ?? "inline-flex items-center gap-2 rounded-full border border-glass-border bg-glass px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"}
+          aria-label="Up next"
         >
           <ListMusic className="size-4" aria-hidden />
-          <span className="hidden sm:inline">Up next</span>
+          <span className="player-action-label">Up next</span>
         </button>
       </SheetTrigger>
       <SheetContent side="right" className="flex w-full flex-col border-glass-border bg-background/90 backdrop-blur-2xl sm:max-w-sm">

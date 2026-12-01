@@ -309,60 +309,6 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
     <div ref={shellRef} className={`bg-stage relative flex flex-col bg-background ${isFullscreen ? "h-dvh min-h-0 overflow-hidden" : "min-h-screen"}`}>
       <audio ref={player.attach} {...player.audioProps} className="hidden" />
 
-      <header className={`mx-auto flex w-full items-center gap-2 px-4 pt-4 sm:px-8 sm:pt-5 ${isFullscreen ? "max-w-[1600px] flex-none pt-3 sm:pt-3" : "max-w-6xl"}`}>
-        <Link
-          to="/library"
-          className="inline-flex items-center gap-2 rounded-full border border-glass-border bg-glass px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          Library
-        </Link>
-        <Link
-          to="/"
-          aria-label="Home"
-          className="inline-flex items-center justify-center rounded-full border border-glass-border bg-glass p-2.5 text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <House className="size-4" aria-hidden />
-        </Link>
-        {shared ? <div className="ml-auto" /> : (
-          <>
-        <div className="ml-auto">
-          <UpNextDrawer
-            queue={queue}
-            currentId={song.id}
-            autoplay={autoAdvance}
-            onAutoplayChange={setAutoAdvance}
-            onSelect={(id) => goTo(id, true)}
-          />
-        </div>
-        <AddToPlaylistMenu
-          songId={song.id}
-          label="Playlist"
-          className="inline-flex items-center gap-2 rounded-full border border-glass-border bg-glass px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        />
-            <ShareButton
-              songId={song.id}
-              className="inline-flex items-center gap-2 rounded-full border border-glass-border bg-glass px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            />
-          </>
-        )}
-        <SingAlongMenu
-          audio={player.audioEl}
-          className="inline-flex items-center gap-2 rounded-full border border-glass-border bg-glass px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        />
-        {playerLyrics && playerLyrics.lines.length > 0 && (
-          <div>
-            <LyricExportMenu
-              meta={{ title: song.title, artist: song.artist, duration }}
-              lyrics={playerLyrics}
-              translationLanguage={translationLanguage}
-              label="Export"
-              className="inline-flex items-center gap-2 rounded-full border border-glass-border bg-glass px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            />
-          </div>
-        )}
-      </header>
-
       <div className={`mx-auto flex w-full flex-1 px-4 sm:px-8 ${isFullscreen ? "min-h-0 max-w-[1600px] flex-col gap-3 overflow-hidden pb-32 pt-3 md:flex-row md:gap-4 lg:gap-5" : "max-w-6xl flex-col gap-5 pb-32 pt-4 sm:gap-6 sm:pb-40 sm:pt-6 lg:flex-row lg:gap-14 lg:pb-44"}`}>
         {/* Artwork + metadata */}
         <aside className={isFullscreen ? "flex min-h-0 w-full shrink-0 flex-col gap-3 overflow-y-auto pr-1 md:w-[280px] lg:w-[360px]" : "lg:sticky lg:top-16 lg:h-fit lg:w-[300px] lg:shrink-0 xl:w-[340px]"}>
@@ -416,22 +362,76 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
 
       {/* Transport */}
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-glass-border bg-background/70 backdrop-blur-2xl">
-        <div className="mx-auto w-full max-w-4xl px-5 pb-5 pt-3 sm:px-8">
-          <ProgressBar duration={duration} subscribeTime={player.subscribeTime} onSeek={player.seek} />
-          <div className="mt-1">
-            <PlayerControls
-              isPlaying={player.isPlaying}
-              volume={player.volume}
-              isMuted={player.isMuted}
-              isFullscreen={isFullscreen}
-              onToggle={player.toggle}
-              onPrevious={goPrevious}
-              onNext={() => (nextItem ? goTo(nextItem.id, player.isPlaying) : player.seek(duration))}
-              onVolumeChange={player.setVolume}
-              onToggleMute={player.toggleMute}
-              onToggleFullscreen={toggleFullscreen}
-            />
+        <div className="mx-auto flex w-full max-w-6xl flex-col-reverse gap-3 px-4 pb-5 pt-3 sm:flex-row sm:items-end sm:px-8">
+          <div className="min-w-0 flex-1">
+            <ProgressBar duration={duration} subscribeTime={player.subscribeTime} onSeek={player.seek} />
+            <div className="mt-1">
+              <PlayerControls
+                isPlaying={player.isPlaying}
+                volume={player.volume}
+                isMuted={player.isMuted}
+                isFullscreen={isFullscreen}
+                onToggle={player.toggle}
+                onPrevious={goPrevious}
+                onNext={() => (nextItem ? goTo(nextItem.id, player.isPlaying) : player.seek(duration))}
+                onVolumeChange={player.setVolume}
+                onToggleMute={player.toggleMute}
+                onToggleFullscreen={toggleFullscreen}
+              />
+            </div>
           </div>
+          <nav aria-label="Player actions" className="player-action-toolbar w-full justify-center sm:w-auto sm:justify-end">
+            <span className="player-action-slot">
+              <Link to="/library" className="player-action-trigger" aria-label="Library">
+                <ArrowLeft className="size-4" aria-hidden />
+                <span className="player-action-label">Library</span>
+              </Link>
+            </span>
+            <span className="player-action-slot">
+              <Link to="/" className="player-action-trigger" aria-label="Home">
+                <House className="size-4" aria-hidden />
+                <span className="player-action-label">Home</span>
+              </Link>
+            </span>
+            {!shared && (
+              <>
+                <span className="player-action-slot">
+                  <UpNextDrawer
+                    queue={queue}
+                    currentId={song.id}
+                    autoplay={autoAdvance}
+                    onAutoplayChange={setAutoAdvance}
+                    onSelect={(id) => goTo(id, true)}
+                    className="player-action-trigger"
+                  />
+                </span>
+                <span className="player-action-slot">
+                  <AddToPlaylistMenu
+                    songId={song.id}
+                    label="Playlist"
+                    className="player-action-trigger"
+                  />
+                </span>
+                <span className="player-action-slot">
+                  <ShareButton songId={song.id} className="player-action-trigger" />
+                </span>
+              </>
+            )}
+            <span className="player-action-slot">
+              <SingAlongMenu audio={player.audioEl} className="player-action-trigger" />
+            </span>
+            {playerLyrics && playerLyrics.lines.length > 0 && (
+              <span className="player-action-slot">
+                <LyricExportMenu
+                  meta={{ title: song.title, artist: song.artist, duration }}
+                  lyrics={playerLyrics}
+                  translationLanguage={translationLanguage}
+                  label="Export"
+                  className="player-action-trigger"
+                />
+              </span>
+            )}
+          </nav>
         </div>
       </div>
     </div>
