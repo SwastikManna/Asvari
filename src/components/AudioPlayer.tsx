@@ -309,7 +309,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
     <div ref={shellRef} className={`bg-stage relative flex flex-col bg-background ${isFullscreen ? "h-dvh min-h-0 overflow-hidden" : "min-h-screen"}`}>
       <audio ref={player.attach} {...player.audioProps} className="hidden" />
 
-      <div className={`mx-auto flex w-full flex-1 px-4 sm:px-8 ${isFullscreen ? "min-h-0 max-w-[1600px] flex-col gap-3 overflow-hidden pb-32 pt-3 md:flex-row md:gap-4 lg:gap-5" : "max-w-6xl flex-col gap-5 pb-32 pt-4 sm:gap-6 sm:pb-40 sm:pt-6 lg:flex-row lg:gap-14 lg:pb-44"}`}>
+      <div className={`mx-auto flex w-full flex-1 px-4 sm:px-8 ${isFullscreen ? "min-h-0 max-w-[1600px] flex-col gap-3 overflow-hidden pb-48 pt-3 md:flex-row md:gap-4 md:pb-48 lg:gap-5 lg:pb-32" : "max-w-6xl flex-col gap-5 pb-52 pt-4 sm:gap-6 sm:pb-52 sm:pt-6 lg:flex-row lg:gap-14 lg:pb-44"}`}>
         {/* Artwork + metadata */}
         <aside className={isFullscreen ? "flex min-h-0 w-full shrink-0 flex-col gap-3 overflow-y-auto pr-1 md:w-[280px] lg:w-[360px]" : "lg:sticky lg:top-16 lg:h-fit lg:w-[300px] lg:shrink-0 xl:w-[340px]"}>
           {isFullscreen && (
@@ -362,7 +362,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
 
       {/* Transport */}
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-glass-border bg-background/70 backdrop-blur-2xl">
-        <div className="mx-auto flex w-full max-w-6xl flex-col-reverse gap-3 px-4 pb-5 pt-3 sm:flex-row sm:items-end sm:px-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-col-reverse gap-3 px-4 pb-5 pt-3 sm:px-8 lg:flex-row lg:items-end">
           <div className="min-w-0 flex-1">
             <ProgressBar duration={duration} subscribeTime={player.subscribeTime} onSeek={player.seek} />
             <div className="mt-1">
@@ -380,7 +380,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
               />
             </div>
           </div>
-          <nav aria-label="Player actions" className="player-action-toolbar w-full justify-center sm:w-auto sm:justify-end">
+          <nav aria-label="Player actions" className="player-action-toolbar w-full justify-center lg:w-auto lg:justify-end">
             <span className="player-action-slot">
               <Link to="/library" className="player-action-trigger" aria-label="Library">
                 <ArrowLeft className="size-4" aria-hidden />
