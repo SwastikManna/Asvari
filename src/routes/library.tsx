@@ -1,7 +1,8 @@
 import { AccountButton } from "@/components/AccountButton";
+import { BrandLogo } from "@/components/BrandLogo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AudioLines, Download, Play, Trash2, Plus, Grid3X3, Search, Upload } from "lucide-react";
+import { Download, Play, Trash2, Plus, Grid3X3, Search, Upload } from "lucide-react";
 import { AlbumArtwork } from "@/components/AlbumArtwork";
 import { deleteSong, downloadLibraryAccessBackup, getSongWithLyrics, listSongsPage, readLibraryAccessBackup, restoreLibraryAccess } from "@/api/songs";
 import { setQueue } from "@/lib/play-queue";
@@ -137,10 +138,7 @@ function LibraryPage() {
   return (
     <main className="bg-stage min-h-screen bg-background">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
-        <Link to="/" className="inline-flex shrink-0 items-center gap-2 font-display text-base font-semibold tracking-tight sm:text-lg">
-          <AudioLines className="size-5 shrink-0 text-primary" />
-          Asvari
-        </Link>
+        <BrandLogo />
         <div className="flex items-center gap-2">
         <AccountButton />
         <Link
