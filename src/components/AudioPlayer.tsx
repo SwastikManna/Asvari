@@ -40,6 +40,9 @@ const actionBtn =
 
 const Divider = () => <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-glass-border" />;
 
+const softAction =
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/[0.08] px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/[0.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-60";
+
 /** The full immersive player: artwork + metadata, live lyrics, transport. */
 export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
   const player = useAudioPlayer(song.audioFileUrl || undefined);
@@ -210,77 +213,86 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [player]);
 
+  const wordsAligned = playerLyrics?.wordTimingSource === "audio-aligned";
+
   const lyricsControls = playerLyrics && (
-    <div className={`border border-glass-border/80 bg-background/45 backdrop-blur-2xl ${isFullscreen ? "rounded-2xl p-3" : "rounded-3xl p-4 shadow-lift sm:p-5"}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">
-            <AudioLines className="size-3.5" aria-hidden /> Live lyrics
-          </p>
-          <h2 className={`mt-1 font-display ${isFullscreen ? "text-base sm:text-lg" : "text-xl"}`}>{isFullscreen ? "Lyric display" : "Choose how lyrics appear"}</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {isFullscreen ? "Choose the script and subtitle language." : "Keep the original script or read the same words phonetically."}
-          </p>
-        </div>
-        <span className="rounded-full border border-glass-border bg-glass px-3 py-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+    <section
+      aria-label="Lyric display options"
+      className={`relative overflow-hidden border border-glass-border/80 bg-background/45 backdrop-blur-2xl ${isFullscreen ? "rounded-2xl p-3" : "rounded-3xl p-4 shadow-lift sm:p-5"}`}
+    >
+      <div aria-hidden className="pointer-events-none absolute -right-12 -top-14 size-36 rounded-full bg-primary/10 blur-3xl" />
+
+      {/* Header: one quiet label + a language chip */}
+      <div className="relative flex items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">
+          <AudioLines className="size-3.5" aria-hidden /> Lyrics
+        </p>
+        <span className="rounded-full border border-glass-border bg-glass px-2.5 py-1 text-[10px] uppercase tracking-wider text-muted-foreground">
           {languageName(playerLyrics.language.split("-")[0] ?? playerLyrics.language)} · {playerLyrics.lines.length} lines
         </span>
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-glass-border/60 pt-3">
-        <span className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground" title="Only audio-aligned timings are used for word-by-word highlighting.">
-          {playerLyrics.wordTimingSource === "audio-aligned" ? "Word-by-word timing · audio aligned" : "Line timing · word-by-word sync not set"}
+
+      {/* Script: one segmented toggle instead of two cramped tiles */}
+      <div
+        role="group"
+        aria-label="Lyric script"
+        className="relative mt-4 grid grid-cols-2 gap-1 rounded-full border border-glass-border bg-background/50 p-1"
+      >
+        {([
+          { mode: "original", label: "Original", Icon: AudioLines },
+          { mode: "romanized", label: "Romanized", Icon: Languages },
+        ] as const).map(({ mode, label, Icon }) => {
+          const active = scriptMode === mode;
+          return (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setScriptMode(mode)}
+              className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 ${active ? "bg-primary text-primary-foreground shadow-glow" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              <Icon className="size-3.5" aria-hidden /> {label}
+            </button>
+          );
+        })}
+      </div>
+      <p className="relative mt-2 px-1 text-[11px] leading-snug text-muted-foreground">
+        {scriptMode === "original" ? "As written in the song’s language." : "The same words, written by sound."}
+      </p>
+
+      {needsRomanization && (
+        <button type="button" onClick={romanizeLyrics} disabled={romanizationLoading} className={`relative mt-3 w-full ${softAction}`}>
+          {romanizationLoading ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> : <Languages className="size-3.5" aria-hidden />}
+          {romanizationLoading ? "Writing pronunciations…" : "Create romanized lyrics"}
+        </button>
+      )}
+
+      {/* Timing status */}
+      <div className="relative mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-glass-border/70 bg-background/30 px-3 py-2.5">
+        <span
+          className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
+          title="Only audio-aligned timings are used for word-by-word highlighting."
+        >
+          <span className={`size-1.5 shrink-0 rounded-full ${wordsAligned ? "bg-primary shadow-glow" : "bg-foreground/30"}`} />
+          <span className="truncate">{wordsAligned ? "Word-by-word sync" : "Line sync only"}</span>
         </span>
         {needsWordAlignment && (
-          <button
-            type="button"
-            onClick={alignWordTimings}
-            disabled={wordAlignmentLoading}
-            className="inline-flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/[0.08] px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/[0.15] disabled:opacity-60"
-          >
+          <button type="button" onClick={alignWordTimings} disabled={wordAlignmentLoading} className={softAction}>
             {wordAlignmentLoading ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> : <AudioLines className="size-3.5" aria-hidden />}
-            {wordAlignmentLoading ? "Aligning words…" : "Align words to audio"}
+            {wordAlignmentLoading ? "Aligning…" : "Align words"}
           </button>
         )}
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label="Lyric script">
-        <button
-          type="button"
-          aria-pressed={scriptMode === "original"}
-          onClick={() => setScriptMode("original")}
-          className={`rounded-2xl border text-left transition-all duration-200 ${isFullscreen ? "p-2.5" : "p-3 sm:p-4"} ${scriptMode === "original" ? "border-primary/55 bg-primary/[0.09] shadow-glow" : "border-glass-border bg-glass/50 hover:border-primary/30 hover:bg-glass"}`}
-        >
-          <span className={`flex items-center gap-2 font-display ${isFullscreen ? "text-sm lg:text-base" : "text-base sm:text-lg"}`}><AudioLines className="size-4 text-primary" aria-hidden /> Original script</span>
-          {!isFullscreen && <span className="mt-1 block pl-6 text-[10px] leading-relaxed text-muted-foreground sm:text-xs">As written in the song’s language</span>}
-        </button>
-        <button
-          type="button"
-          aria-pressed={scriptMode === "romanized"}
-          onClick={() => setScriptMode("romanized")}
-          className={`rounded-2xl border text-left transition-all duration-200 ${isFullscreen ? "p-2.5" : "p-3 sm:p-4"} ${scriptMode === "romanized" ? "border-primary/55 bg-primary/[0.09] shadow-glow" : "border-glass-border bg-glass/50 hover:border-primary/30 hover:bg-glass"}`}
-        >
-          <span className={`flex items-center gap-2 font-display ${isFullscreen ? "text-sm lg:text-base" : "text-base sm:text-lg"}`}><Languages className="size-4 text-primary" aria-hidden /> Romanized</span>
-          {!isFullscreen && <span className="mt-1 block pl-6 text-[10px] leading-relaxed text-muted-foreground sm:text-xs">Same words, written by sound</span>}
-        </button>
-      </div>
-
-      {needsRomanization && (
-        <div className="mt-3">
-          <button type="button" onClick={romanizeLyrics} disabled={romanizationLoading} className="inline-flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/[0.08] px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/[0.15] disabled:opacity-60">
-            {romanizationLoading ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> : <Languages className="size-3.5" aria-hidden />}
-            {romanizationLoading ? "Writing pronunciations…" : "Create romanized lyrics"}
-          </button>
-        </div>
-      )}
-
-      <details className="group mt-3 rounded-2xl border border-glass-border/70 bg-background/25">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-3 py-3 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/60 [&::-webkit-details-marker]:hidden">
-          <span className="flex items-center gap-2"><Languages className="size-4 text-primary" aria-hidden /> Translation options</span>
+      {/* Translation */}
+      <details className="group relative mt-3 rounded-2xl border border-glass-border/70 bg-background/25">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-3 py-3 text-sm font-medium text-foreground outline-none transition-colors hover:bg-glass/60 focus-visible:ring-2 focus-visible:ring-ring/60 [&::-webkit-details-marker]:hidden">
+          <span className="flex items-center gap-2"><Languages className="size-4 text-primary" aria-hidden /> Translation</span>
           <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
         </summary>
-        <div className={`grid gap-2.5 border-t border-glass-border/60 p-3 ${isFullscreen ? "grid-cols-1 lg:grid-cols-2" : "sm:grid-cols-2"}`}>
-          <div className="rounded-xl border border-glass-border/70 bg-background/35 p-2.5">
-            <label htmlFor="player-translation-language" className="mb-1.5 block text-xs font-medium text-muted-foreground">Translation language</label>
+        <div className="grid gap-3 border-t border-glass-border/60 p-3">
+          <div>
+            <label htmlFor="player-translation-language" className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Language</label>
             <Select value={translationLanguage} onValueChange={setTranslationLanguage}>
               <SelectTrigger id="player-translation-language" aria-label="Translation language" className="h-10 rounded-xl border-glass-border bg-glass text-sm">
                 <SelectValue />
@@ -290,28 +302,28 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
               </SelectContent>
             </Select>
           </div>
-          <div className="rounded-xl border border-glass-border/70 bg-background/35 p-2.5">
-            <label htmlFor="player-translation-display" className="mb-1.5 block text-xs font-medium text-muted-foreground">Subtitle display</label>
+          <div>
+            <label htmlFor="player-translation-display" className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Show</label>
             <Select value={translationDisplay} onValueChange={(value) => setTranslationDisplay(value as TranslationDisplayMode)}>
               <SelectTrigger id="player-translation-display" aria-label="Translation subtitle display" className="h-10 rounded-xl border-glass-border bg-glass text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="dual">Show under lyrics</SelectItem>
+                <SelectItem value="dual">Under the lyrics</SelectItem>
                 <SelectItem value="translated">Translation only</SelectItem>
-                <SelectItem value="hidden">Hide translation</SelectItem>
+                <SelectItem value="hidden">Hidden</SelectItem>
               </SelectContent>
             </Select>
           </div>
           {needsTranslation && (
-            <button type="button" onClick={translateLyrics} disabled={translationLoading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground shadow-glow transition-opacity hover:opacity-90 disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
+            <button type="button" onClick={translateLyrics} disabled={translationLoading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground shadow-glow transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 disabled:opacity-60">
               {translationLoading ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <Languages className="size-4" aria-hidden />}
               {translationLoading ? "Translating…" : `Translate to ${languageName(translationLanguage)}`}
             </button>
           )}
         </div>
       </details>
-    </div>
+    </section>
   );
 
   return (
@@ -368,7 +380,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
 
       <div className={`mx-auto flex w-full flex-1 px-4 sm:px-8 ${isFullscreen ? "min-h-0 max-w-[1600px] flex-col gap-3 overflow-hidden pb-44 pt-3 md:flex-row md:gap-4 md:pb-44 lg:gap-5 lg:pb-32" : "max-w-6xl flex-col gap-6 pb-44 pt-6 sm:gap-8 sm:pt-8 lg:flex-row lg:gap-14 lg:pb-44"}`}>
         {/* Artwork + metadata */}
-        <aside className={isFullscreen ? "flex min-h-0 w-full shrink-0 flex-col gap-3 overflow-y-auto pr-1 md:w-[280px] lg:w-[360px]" : "lg:sticky lg:top-28 lg:h-fit lg:w-[300px] lg:shrink-0 xl:w-[340px]"}>
+        <aside className={isFullscreen ? "flex min-h-0 w-full shrink-0 flex-col gap-3 overflow-y-auto pr-1 md:w-[280px] lg:w-[360px]" : "flex flex-col gap-6 lg:sticky lg:top-28 lg:h-fit lg:w-[300px] lg:shrink-0 xl:w-[340px]"}>
           {isFullscreen && (
             <div className="flex items-center gap-3 lg:hidden">
               <div className="size-11 shrink-0 overflow-hidden rounded-xl sm:size-12">
@@ -380,7 +392,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
               </div>
             </div>
           )}
-          <div className={isFullscreen ? "mx-auto hidden w-full max-w-[200px] flex-col items-center gap-2.5 lg:mx-0 lg:flex lg:items-start" : "mx-auto flex max-w-[220px] flex-col items-center gap-5 sm:max-w-[260px] lg:mx-0 lg:max-w-none lg:items-start"}>
+          <div className={isFullscreen ? "mx-auto hidden w-full max-w-[200px] flex-col items-center gap-2.5 lg:mx-0 lg:flex lg:items-start" : "mx-auto flex w-full max-w-[220px] flex-col items-center gap-5 sm:max-w-[260px] lg:mx-0 lg:max-w-none lg:items-start"}>
             <div className="relative w-full">
               <div aria-hidden className={`pointer-events-none absolute inset-4 -z-10 rounded-full bg-primary/25 blur-3xl transition-opacity duration-1000 ${player.isPlaying ? "opacity-100" : "opacity-40"}`} />
               <AlbumArtwork
@@ -391,10 +403,10 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
               />
             </div>
             <div className={`w-full ${isFullscreen ? "text-left" : "text-center lg:text-left"}`}>
-              <h1 className={`truncate font-display font-semibold ${isFullscreen ? "text-lg" : "text-xl sm:text-2xl"}`}>{song.title}</h1>
+              <h1 className={`font-display font-semibold leading-tight ${isFullscreen ? "truncate text-lg" : "line-clamp-2 text-xl sm:text-2xl"}`}>{song.title}</h1>
               <p className="mt-1 truncate text-sm text-muted-foreground">{song.artist}</p>
-              <p className={`text-[0.7rem] uppercase tracking-[0.25em] text-muted-foreground/70 ${isFullscreen ? "mt-1.5" : "mt-3"}`}>
-                {playerLyrics ? `${playerLyrics.lines.length} lines • ${playerLyrics.language}` : "Instrumental"}
+              <p className={`inline-flex items-center rounded-full border border-glass-border bg-glass px-2.5 py-1 text-[10px] uppercase tracking-[0.2em] text-muted-foreground ${isFullscreen ? "mt-2" : "mt-3"}`}>
+                {playerLyrics ? `${playerLyrics.lines.length} lines · ${playerLyrics.language}` : "Instrumental"}
               </p>
             </div>
           </div>
