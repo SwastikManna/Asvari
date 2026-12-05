@@ -9,12 +9,12 @@ interface PlayerControlsProps {
 }
 
 const iconButton =
-  "inline-flex size-11 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-glass hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60";
+  "inline-flex size-10 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-glass hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 sm:size-11";
 
-/** Just the three transport buttons. Volume and fullscreen live in the top bar. */
+/** Just the three transport buttons. */
 export function PlayerControls({ isPlaying, onToggle, onPrevious, onNext }: PlayerControlsProps) {
   return (
-    <div className="flex items-center justify-center gap-4 sm:gap-8">
+    <div className="flex items-center justify-center gap-2 sm:gap-5">
       <button type="button" className={iconButton} onClick={onPrevious} aria-label="Previous">
         <SkipBack className="size-5" />
       </button>
