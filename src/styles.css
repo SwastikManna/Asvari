@@ -228,134 +228,16 @@
   animation: progress-sweep 1.8s ease-in-out infinite alternate;
 }
 
-.player-action-toolbar {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 0.375rem;
-}
-
-.player-action-slot {
-  position: relative;
-  z-index: 0;
-  display: block;
-  flex: 0 0 2.25rem;
-  width: 2.25rem;
-  height: 2.25rem;
-  transition: flex-basis 220ms ease, width 220ms ease;
-}
-
-.player-action-trigger {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  width: 100%;
-  height: 2.25rem;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.5rem;
-  overflow: hidden;
-  border: 1px solid var(--glass-border);
-  border-radius: 0.75rem;
-  background-color: color-mix(in oklab, var(--background) 82%, transparent);
-  padding-inline: 0.625rem;
-  color: var(--muted-foreground);
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    width 220ms ease,
-    border-color 220ms ease,
-    background-color 220ms ease,
-    color 220ms ease,
-    box-shadow 220ms ease;
-}
-
-.player-action-trigger > svg {
-  flex: none;
-}
-
-.player-action-trigger:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
-.player-action-trigger.text-primary {
-  color: var(--primary);
-}
-
+/* Labels inside the player's header buttons: icon-only until there's room. */
 .player-action-label {
-  display: inline-block;
-  max-width: 0;
-  overflow: hidden;
-  opacity: 0;
-  transform: translateX(-0.25rem);
-  transition:
-    max-width 220ms ease,
-    opacity 180ms ease,
-    transform 220ms ease;
+  display: none;
+  white-space: nowrap;
 }
 
-.player-action-slot:hover,
-.player-action-slot:focus-within {
-  z-index: 20;
-  flex-basis: 7.25rem;
-  width: 7.25rem;
-}
-
-.player-action-slot:hover .player-action-trigger,
-.player-action-slot:focus-within .player-action-trigger {
-  border-color: color-mix(in oklab, var(--primary) 36%, var(--glass-border));
-  background-color: color-mix(in oklab, var(--primary) 12%, var(--background));
-  color: var(--primary);
-  box-shadow: 0 0 24px -11px var(--glow);
-}
-
-.player-action-slot:hover .player-action-label,
-.player-action-slot:focus-within .player-action-label {
-  max-width: 7rem;
-  opacity: 1;
-  transform: translateX(0);
-}
-
-@media (max-width: 639px) {
-  .player-action-toolbar {
-    flex-wrap: wrap;
-  }
-}
-
-@media (hover: none) {
-  .player-action-toolbar {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .player-action-slot {
-    flex: 0 0 auto;
-    width: auto;
-  }
-
-  .player-action-slot:is(:hover, :focus-within) {
-    flex-basis: auto;
-    width: auto;
-  }
-
-  .player-action-trigger {
-    position: static;
-    width: auto;
-    min-width: 2.25rem;
-    justify-content: center;
-  }
-
-  .player-action-slot:is(:hover, :focus-within) .player-action-trigger {
-    width: auto;
-  }
-
+@media (min-width: 1280px) {
   .player-action-label {
-    max-width: 7rem;
-    opacity: 1;
-    transform: none;
+    display: inline;
   }
-
 }
 
 .grain::after {
