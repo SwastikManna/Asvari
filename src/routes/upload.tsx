@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { ArrowLeft, AudioLines, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { UploadBox } from "@/components/UploadBox";
+import { BrandLogo } from "@/components/BrandLogo";
 import { createSong } from "@/api/songs";
 import { RouteError } from "@/components/RouteError";
 
@@ -62,11 +63,8 @@ function UploadPage() {
 
   return (
     <main className="grain bg-stage min-h-screen bg-background">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-8 sm:py-5">
-        <Link to="/" className="inline-flex shrink-0 items-center gap-2 font-display text-sm font-semibold tracking-tight">
-          <span className="inline-flex size-7 items-center justify-center rounded-full border border-primary/40 text-primary"><AudioLines className="size-3.5" /></span>
-          <span className="text-primary">Asvari</span>
-        </Link>
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 sm:px-8 sm:py-4">
+        <BrandLogo />
         <Link to="/library" className="rounded-full px-2 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground sm:px-3">Library</Link>
       </header>
 
@@ -74,7 +72,7 @@ function UploadPage() {
         <div className="animate-rise-in lg:pl-8">
           <Link to="/" className="inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-primary"><ArrowLeft className="size-3" /> Back to Asvari</Link>
           <p className="mt-7 text-xs font-bold uppercase tracking-[0.18em] text-primary sm:mt-9">Upload a song</p>
-          <h1 className="mt-3 max-w-xs font-display text-[2.75rem] leading-[0.9] tracking-[-0.055em] sm:mt-4 sm:text-6xl">
+          <h1 className="mt-3 max-w-xs font-display text-[2.5rem] leading-[0.92] tracking-[-0.055em] sm:mt-4 sm:text-5xl">
             Upload<br />your<br /><span className="font-display italic tracking-[-0.06em] text-primary">song.</span>
           </h1>
           <p className="mt-4 max-w-xs text-sm leading-6 text-muted-foreground sm:mt-5">Choose an audio file. Asvari transcribes the vocals and creates lyrics timed to playback. You can edit the words and timing later.</p>
