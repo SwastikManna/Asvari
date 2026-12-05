@@ -242,15 +242,14 @@
   flex: 0 0 2.25rem;
   width: 2.25rem;
   height: 2.25rem;
+  transition: flex-basis 220ms ease, width 220ms ease;
 }
 
 .player-action-trigger {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
+  position: relative;
   z-index: 1;
   display: inline-flex;
-  width: 2.25rem;
+  width: 100%;
   height: 2.25rem;
   align-items: center;
   justify-content: flex-start;
@@ -275,6 +274,15 @@
   flex: none;
 }
 
+.player-action-trigger:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.player-action-trigger.text-primary {
+  color: var(--primary);
+}
+
 .player-action-label {
   display: inline-block;
   max-width: 0;
@@ -290,11 +298,12 @@
 .player-action-slot:hover,
 .player-action-slot:focus-within {
   z-index: 20;
+  flex-basis: 7.25rem;
+  width: 7.25rem;
 }
 
 .player-action-slot:hover .player-action-trigger,
 .player-action-slot:focus-within .player-action-trigger {
-  width: 7.25rem;
   border-color: color-mix(in oklab, var(--primary) 36%, var(--glass-border));
   background-color: color-mix(in oklab, var(--primary) 12%, var(--background));
   color: var(--primary);
@@ -308,13 +317,10 @@
   transform: translateX(0);
 }
 
-.player-action-slot:last-child .player-action-trigger {
-  inset-inline: auto 0;
-  flex-direction: row-reverse;
-}
-
-.player-action-slot:last-child .player-action-label {
-  transform: translateX(0.25rem);
+@media (max-width: 639px) {
+  .player-action-toolbar {
+    flex-wrap: wrap;
+  }
 }
 
 @media (hover: none) {
@@ -328,11 +334,20 @@
     width: auto;
   }
 
+  .player-action-slot:is(:hover, :focus-within) {
+    flex-basis: auto;
+    width: auto;
+  }
+
   .player-action-trigger {
     position: static;
     width: auto;
     min-width: 2.25rem;
     justify-content: center;
+  }
+
+  .player-action-slot:is(:hover, :focus-within) .player-action-trigger {
+    width: auto;
   }
 
   .player-action-label {
@@ -341,14 +356,6 @@
     transform: none;
   }
 
-  .player-action-slot:last-child .player-action-trigger {
-    inset-inline: auto;
-    flex-direction: row;
-  }
-
-  .player-action-slot:last-child .player-action-label {
-    transform: none;
-  }
 }
 
 .grain::after {

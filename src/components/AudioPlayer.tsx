@@ -380,7 +380,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
               />
             </div>
           </div>
-          <nav aria-label="Player actions" className="player-action-toolbar w-full justify-center lg:w-auto lg:justify-end">
+          <nav aria-label="Player actions" className="player-action-toolbar w-full justify-center lg:w-[23rem] lg:shrink-0 lg:justify-between">
             <span className="player-action-slot">
               <Link to="/library" className="player-action-trigger" aria-label="Library">
                 <ArrowLeft className="size-4" aria-hidden />
