@@ -212,10 +212,13 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
   }, [player]);
 
   return (
-    <div ref={shellRef} className={`bg-stage relative flex flex-col bg-background ${isFullscreen ? "h-dvh min-h-0 overflow-hidden" : "min-h-screen"}`}>
+    <div
+      ref={shellRef}
+      className={`bg-stage relative flex flex-col bg-background ${isFullscreen ? "h-dvh min-h-0 overflow-hidden" : "min-h-screen lg:h-dvh lg:min-h-0 lg:overflow-y-auto"}`}
+    >
       <audio ref={player.attach} {...player.audioProps} className="hidden" />
 
-      <header className="sticky top-0 z-20 px-3 pt-3 sm:px-8 sm:pt-4">
+      <header className="sticky top-0 z-20 shrink-0 px-3 pt-2 sm:px-8 sm:pt-3">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 rounded-full border border-glass-border/80 bg-background/55 p-1.5 shadow-lift backdrop-blur-2xl">
           <nav aria-label="Navigation" className="flex items-center gap-0.5">
             <Link to="/library" className={navPill} aria-label="Library">
@@ -274,9 +277,9 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
         </div>
       </header>
 
-      <div className={`mx-auto flex w-full flex-1 px-4 sm:px-8 ${isFullscreen ? "min-h-0 max-w-[1600px] flex-col gap-3 overflow-hidden pb-56 pt-3 sm:pb-48 md:flex-row md:gap-4 md:pb-44 lg:gap-5 lg:pb-32" : "max-w-6xl flex-col gap-6 pb-56 pt-6 sm:gap-8 sm:pb-48 sm:pt-8 lg:flex-row lg:gap-14 lg:pb-44"}`}>
-        {/* Artwork + metadata */}
-        <aside className={isFullscreen ? "flex min-h-0 w-full shrink-0 flex-col gap-3 overflow-y-auto pr-1 md:w-[280px] lg:w-[360px]" : "flex flex-col gap-6 lg:sticky lg:top-28 lg:h-fit lg:w-[300px] lg:shrink-0 xl:w-[340px]"}>
+      <div className={`mx-auto flex w-full flex-1 px-4 sm:px-8 ${isFullscreen ? "min-h-0 max-w-[1600px] flex-col gap-3 overflow-hidden pb-56 pt-3 sm:pb-48 md:flex-row md:gap-4 md:pb-44 lg:gap-5 lg:pb-3" : "max-w-6xl flex-col gap-6 pb-56 pt-6 sm:gap-8 sm:pb-48 sm:pt-8 lg:min-h-0 lg:flex-row lg:gap-12 lg:pb-3 lg:pt-4"}`}>
+        {/* Artwork + metadata: sized from the available height so it never forces a scroll */}
+        <aside className={isFullscreen ? "flex min-h-0 w-full shrink-0 flex-col gap-3 overflow-y-auto pr-1 md:w-[280px] lg:w-[360px]" : "flex flex-col gap-6 lg:h-full lg:min-h-0 lg:w-[290px] lg:shrink-0 lg:justify-center lg:gap-4 xl:w-[320px]"}>
           {isFullscreen && (
             <div className="flex items-center gap-3 lg:hidden">
               <div className="size-11 shrink-0 overflow-hidden rounded-xl sm:size-12">
@@ -288,8 +291,8 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
               </div>
             </div>
           )}
-          <div className={isFullscreen ? "mx-auto hidden w-full max-w-[200px] flex-col items-center gap-2.5 lg:mx-0 lg:flex lg:items-start" : "mx-auto flex w-full max-w-[220px] flex-col items-center gap-5 sm:max-w-[260px] lg:mx-0 lg:max-w-none lg:items-start"}>
-            <div className="relative w-full">
+          <div className={isFullscreen ? "mx-auto hidden w-full max-w-[200px] flex-col items-center gap-2.5 lg:mx-0 lg:flex lg:items-start" : "mx-auto flex w-full max-w-[220px] flex-col items-center gap-5 sm:max-w-[260px] lg:mx-0 lg:max-w-none lg:items-start lg:gap-4"}>
+            <div className="relative w-full lg:w-[min(100%,36dvh)]">
               <div aria-hidden className={`pointer-events-none absolute inset-4 -z-10 rounded-full bg-primary/25 blur-3xl transition-opacity duration-1000 ${player.isPlaying ? "opacity-100" : "opacity-40"}`} />
               <AlbumArtwork
                 title={song.title}
@@ -308,8 +311,8 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
           </div>
         </aside>
 
-        {/* Live lyrics */}
-        <section className={`flex flex-1 flex-col gap-3 ${isFullscreen ? "min-h-0 md:h-full" : "min-h-[55vh] lg:h-[calc(100vh-16.5rem)] lg:min-h-[480px]"}`} aria-label="Synchronized lyrics">
+        {/* Live lyrics: fills whatever height is left */}
+        <section className={`flex flex-1 flex-col gap-3 ${isFullscreen ? "min-h-0 md:h-full" : "min-h-[55vh] lg:min-h-0"}`} aria-label="Synchronized lyrics">
           <div className={`relative flex-1 overflow-hidden rounded-3xl border border-glass-border/80 bg-foreground/[0.035] shadow-lift backdrop-blur-2xl ${isFullscreen ? "min-h-0" : "min-h-[40vh] lg:min-h-0"}`}>
             <AmbientGlow audio={player.audioEl} isPlaying={player.isPlaying} />
             <div className={`relative h-full px-3 sm:px-5 ${isFullscreen ? "min-h-0" : "min-h-[40vh] lg:min-h-0"}`}>
@@ -327,11 +330,11 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
         </section>
       </div>
 
-      {/* Bottom bar: lyric controls on the sides, transport in the middle */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 px-3 pb-3 sm:px-8 sm:pb-5">
-        <div className="pointer-events-auto mx-auto w-full max-w-3xl rounded-[1.75rem] border border-glass-border/80 bg-background/70 px-5 pb-3 pt-3 shadow-lift backdrop-blur-2xl sm:px-7 sm:pt-4">
+      {/* Bottom bar: floats over the page on small screens, sits in the layout on desktop */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 px-3 pb-3 sm:px-8 sm:pb-5 lg:pointer-events-auto lg:static lg:shrink-0 lg:pb-3">
+        <div className="pointer-events-auto mx-auto w-full max-w-3xl rounded-[1.75rem] border border-glass-border/80 bg-background/70 px-5 pb-3 pt-3 shadow-lift backdrop-blur-2xl sm:px-7">
           <ProgressBar duration={duration} subscribeTime={player.subscribeTime} onSeek={player.seek} />
-          <div className="mt-1 grid grid-cols-2 items-center gap-y-2 sm:grid-cols-[1fr_auto_1fr]">
+          <div className="grid grid-cols-2 items-center gap-y-2 sm:grid-cols-[1fr_auto_1fr]">
             <div className="flex justify-start">
               {playerLyrics && (
                 <ScriptToggle
