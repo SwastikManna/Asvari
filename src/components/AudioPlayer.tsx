@@ -4,8 +4,9 @@ import { UpNextDrawer } from "./UpNextDrawer";
 import { AddToPlaylistMenu } from "./AddToPlaylistMenu";
 import { ShareButton } from "./ShareButton";
 import { SingAlongMenu } from "./SingAlongMenu";
+import { VolumeMenu } from "./VolumeMenu";
 import { consumeAutoplay, loadQueue, requestAutoplay, type QueueItem } from "@/lib/play-queue";
-import { ArrowLeft, AudioLines, ChevronDown, House, Languages, LoaderCircle } from "lucide-react";
+import { ArrowLeft, AudioLines, ChevronDown, House, Languages, LoaderCircle, Maximize2, Minimize2 } from "lucide-react";
 import { toast } from "sonner";
 import { AmbientGlow } from "./AmbientGlow";
 import { AlbumArtwork } from "./AlbumArtwork";
@@ -374,6 +375,17 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
                 className={actionBtn}
               />
             )}
+            <Divider />
+            <VolumeMenu
+              volume={player.volume}
+              isMuted={player.isMuted}
+              onVolumeChange={player.setVolume}
+              onToggleMute={player.toggleMute}
+              className={actionBtn}
+            />
+            <button type="button" onClick={toggleFullscreen} className={actionBtn} aria-label="Toggle fullscreen">
+              {isFullscreen ? <Minimize2 className="size-4" aria-hidden /> : <Maximize2 className="size-4" aria-hidden />}
+            </button>
           </nav>
         </div>
       </header>
@@ -432,22 +444,16 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
         </section>
       </div>
 
-      {/* Transport: a floating, centred glass card */}
+      {/* Transport: a floating glass card with only previous / play / next */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 px-3 pb-3 sm:px-8 sm:pb-5">
-        <div className="pointer-events-auto mx-auto w-full max-w-3xl rounded-[1.75rem] border border-glass-border/80 bg-background/70 px-4 pb-3 pt-3 shadow-lift backdrop-blur-2xl sm:px-6 sm:pt-4">
+        <div className="pointer-events-auto mx-auto w-full max-w-2xl rounded-[1.75rem] border border-glass-border/80 bg-background/70 px-5 pb-3 pt-3 shadow-lift backdrop-blur-2xl sm:px-7 sm:pt-4">
           <ProgressBar duration={duration} subscribeTime={player.subscribeTime} onSeek={player.seek} />
           <div className="mt-1">
             <PlayerControls
               isPlaying={player.isPlaying}
-              volume={player.volume}
-              isMuted={player.isMuted}
-              isFullscreen={isFullscreen}
               onToggle={player.toggle}
               onPrevious={goPrevious}
               onNext={() => (nextItem ? goTo(nextItem.id, player.isPlaying) : player.seek(duration))}
-              onVolumeChange={player.setVolume}
-              onToggleMute={player.toggleMute}
-              onToggleFullscreen={toggleFullscreen}
             />
           </div>
         </div>
