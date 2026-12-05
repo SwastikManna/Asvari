@@ -106,6 +106,23 @@
   }
 }
 
+/*
+ * Laptop screens (for example 1366×768 at 100% zoom): scale the whole interface
+ * down a notch so pages fit without scrolling. Everything sized in rem (all the
+ * Tailwind spacing, text and size utilities) shrinks together.
+ */
+@media (min-width: 1024px) and (max-height: 820px) {
+  html {
+    font-size: 92%;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 720px) {
+  html {
+    font-size: 86%;
+  }
+}
+
 /* Ambient cinematic backdrop */
 @utility bg-stage {
   background-image:
