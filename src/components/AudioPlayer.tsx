@@ -5,8 +5,9 @@ import { AddToPlaylistMenu } from "./AddToPlaylistMenu";
 import { ShareButton } from "./ShareButton";
 import { SingAlongMenu } from "./SingAlongMenu";
 import { VolumeMenu } from "./VolumeMenu";
+import { ScriptToggle, SyncChip, TranslationMenu } from "./LyricControls";
 import { consumeAutoplay, loadQueue, requestAutoplay, type QueueItem } from "@/lib/play-queue";
-import { ArrowLeft, AudioLines, ChevronDown, House, Languages, LoaderCircle, Maximize2, Minimize2 } from "lucide-react";
+import { ArrowLeft, House, Maximize2, Minimize2 } from "lucide-react";
 import { toast } from "sonner";
 import { AmbientGlow } from "./AmbientGlow";
 import { AlbumArtwork } from "./AlbumArtwork";
@@ -19,8 +20,6 @@ import { getDeviceId, setSongDuration } from "@/api/songs";
 import { alignSavedSong } from "@/lib/ai-transcription";
 import { romanizeSavedSong } from "@/lib/ai-romanization";
 import { translateSavedSong } from "@/lib/ai-translation";
-import { languageName, TRANSLATION_LANGUAGES } from "@/lib/languages";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import type { Song } from "@/types/song";
 import type { SyncedLyrics } from "@/types/lyrics";
 import type { LyricsScriptMode, TranslationDisplayMode } from "./LyricLine";
@@ -40,9 +39,6 @@ const actionBtn =
   "inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-full px-2 text-sm font-medium text-foreground/70 transition-colors hover:bg-glass hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 data-[state=open]:bg-glass data-[state=open]:text-foreground sm:h-10 sm:min-w-10 sm:px-3 [&_.player-action-label]:hidden xl:[&_.player-action-label]:inline";
 
 const Divider = () => <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-glass-border" />;
-
-const softAction =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/[0.08] px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/[0.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-60";
 
 /** The full immersive player: artwork + metadata, live lyrics, transport. */
 export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
@@ -121,6 +117,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
   const needsTranslation = Boolean(playerLyrics && !sameLanguage && playerLyrics.lines.some((line) => !line.translations?.[translationLanguage]?.trim()));
   const needsRomanization = Boolean(playerLyrics?.lines.some((line) => !line.romanization?.trim()));
   const needsWordAlignment = Boolean(playerLyrics?.lines.length && playerLyrics.wordTimingSource !== "audio-aligned");
+  const wordsAligned = playerLyrics?.wordTimingSource === "audio-aligned";
 
   const alignWordTimings = async () => {
     if (!playerLyrics || wordAlignmentLoading) return;
@@ -214,119 +211,6 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [player]);
 
-  const wordsAligned = playerLyrics?.wordTimingSource === "audio-aligned";
-
-  const lyricsControls = playerLyrics && (
-    <section
-      aria-label="Lyric display options"
-      className={`relative overflow-hidden border border-glass-border/80 bg-background/45 backdrop-blur-2xl ${isFullscreen ? "rounded-2xl p-3" : "rounded-3xl p-4 shadow-lift sm:p-5"}`}
-    >
-      <div aria-hidden className="pointer-events-none absolute -right-12 -top-14 size-36 rounded-full bg-primary/10 blur-3xl" />
-
-      {/* Header: one quiet label + a language chip */}
-      <div className="relative flex items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">
-          <AudioLines className="size-3.5" aria-hidden /> Lyrics
-        </p>
-        <span className="rounded-full border border-glass-border bg-glass px-2.5 py-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-          {languageName(playerLyrics.language.split("-")[0] ?? playerLyrics.language)} · {playerLyrics.lines.length} lines
-        </span>
-      </div>
-
-      {/* Script: one segmented toggle instead of two cramped tiles */}
-      <div
-        role="group"
-        aria-label="Lyric script"
-        className="relative mt-4 grid grid-cols-2 gap-1 rounded-full border border-glass-border bg-background/50 p-1"
-      >
-        {([
-          { mode: "original", label: "Original", Icon: AudioLines },
-          { mode: "romanized", label: "Romanized", Icon: Languages },
-        ] as const).map(({ mode, label, Icon }) => {
-          const active = scriptMode === mode;
-          return (
-            <button
-              key={mode}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setScriptMode(mode)}
-              className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 ${active ? "bg-primary text-primary-foreground shadow-glow" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              <Icon className="size-3.5" aria-hidden /> {label}
-            </button>
-          );
-        })}
-      </div>
-      <p className="relative mt-2 px-1 text-[11px] leading-snug text-muted-foreground">
-        {scriptMode === "original" ? "As written in the song’s language." : "The same words, written by sound."}
-      </p>
-
-      {needsRomanization && (
-        <button type="button" onClick={romanizeLyrics} disabled={romanizationLoading} className={`relative mt-3 w-full ${softAction}`}>
-          {romanizationLoading ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> : <Languages className="size-3.5" aria-hidden />}
-          {romanizationLoading ? "Writing pronunciations…" : "Create romanized lyrics"}
-        </button>
-      )}
-
-      {/* Timing status */}
-      <div className="relative mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-glass-border/70 bg-background/30 px-3 py-2.5">
-        <span
-          className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
-          title="Only audio-aligned timings are used for word-by-word highlighting."
-        >
-          <span className={`size-1.5 shrink-0 rounded-full ${wordsAligned ? "bg-primary shadow-glow" : "bg-foreground/30"}`} />
-          <span className="truncate">{wordsAligned ? "Word-by-word sync" : "Line sync only"}</span>
-        </span>
-        {needsWordAlignment && (
-          <button type="button" onClick={alignWordTimings} disabled={wordAlignmentLoading} className={softAction}>
-            {wordAlignmentLoading ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> : <AudioLines className="size-3.5" aria-hidden />}
-            {wordAlignmentLoading ? "Aligning…" : "Align words"}
-          </button>
-        )}
-      </div>
-
-      {/* Translation */}
-      <details className="group relative mt-3 rounded-2xl border border-glass-border/70 bg-background/25">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-3 py-3 text-sm font-medium text-foreground outline-none transition-colors hover:bg-glass/60 focus-visible:ring-2 focus-visible:ring-ring/60 [&::-webkit-details-marker]:hidden">
-          <span className="flex items-center gap-2"><Languages className="size-4 text-primary" aria-hidden /> Translation</span>
-          <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
-        </summary>
-        <div className="grid gap-3 border-t border-glass-border/60 p-3">
-          <div>
-            <label htmlFor="player-translation-language" className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Language</label>
-            <Select value={translationLanguage} onValueChange={setTranslationLanguage}>
-              <SelectTrigger id="player-translation-language" aria-label="Translation language" className="h-10 rounded-xl border-glass-border bg-glass text-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TRANSLATION_LANGUAGES.map((language) => <SelectItem key={language.code} value={language.code}>{language.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <label htmlFor="player-translation-display" className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Show</label>
-            <Select value={translationDisplay} onValueChange={(value) => setTranslationDisplay(value as TranslationDisplayMode)}>
-              <SelectTrigger id="player-translation-display" aria-label="Translation subtitle display" className="h-10 rounded-xl border-glass-border bg-glass text-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="dual">Under the lyrics</SelectItem>
-                <SelectItem value="translated">Translation only</SelectItem>
-                <SelectItem value="hidden">Hidden</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          {needsTranslation && (
-            <button type="button" onClick={translateLyrics} disabled={translationLoading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground shadow-glow transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 disabled:opacity-60">
-              {translationLoading ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <Languages className="size-4" aria-hidden />}
-              {translationLoading ? "Translating…" : `Translate to ${languageName(translationLanguage)}`}
-            </button>
-          )}
-        </div>
-      </details>
-    </section>
-  );
-
   return (
     <div ref={shellRef} className={`bg-stage relative flex flex-col bg-background ${isFullscreen ? "h-dvh min-h-0 overflow-hidden" : "min-h-screen"}`}>
       <audio ref={player.attach} {...player.audioProps} className="hidden" />
@@ -390,7 +274,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
         </div>
       </header>
 
-      <div className={`mx-auto flex w-full flex-1 px-4 sm:px-8 ${isFullscreen ? "min-h-0 max-w-[1600px] flex-col gap-3 overflow-hidden pb-44 pt-3 md:flex-row md:gap-4 md:pb-44 lg:gap-5 lg:pb-32" : "max-w-6xl flex-col gap-6 pb-44 pt-6 sm:gap-8 sm:pt-8 lg:flex-row lg:gap-14 lg:pb-44"}`}>
+      <div className={`mx-auto flex w-full flex-1 px-4 sm:px-8 ${isFullscreen ? "min-h-0 max-w-[1600px] flex-col gap-3 overflow-hidden pb-56 pt-3 sm:pb-48 md:flex-row md:gap-4 md:pb-44 lg:gap-5 lg:pb-32" : "max-w-6xl flex-col gap-6 pb-56 pt-6 sm:gap-8 sm:pb-48 sm:pt-8 lg:flex-row lg:gap-14 lg:pb-44"}`}>
         {/* Artwork + metadata */}
         <aside className={isFullscreen ? "flex min-h-0 w-full shrink-0 flex-col gap-3 overflow-y-auto pr-1 md:w-[280px] lg:w-[360px]" : "flex flex-col gap-6 lg:sticky lg:top-28 lg:h-fit lg:w-[300px] lg:shrink-0 xl:w-[340px]"}>
           {isFullscreen && (
@@ -422,7 +306,6 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
               </p>
             </div>
           </div>
-          {lyricsControls}
         </aside>
 
         {/* Live lyrics */}
@@ -444,17 +327,51 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
         </section>
       </div>
 
-      {/* Transport: a floating glass card with only previous / play / next */}
+      {/* Bottom bar: lyric controls on the sides, transport in the middle */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 px-3 pb-3 sm:px-8 sm:pb-5">
-        <div className="pointer-events-auto mx-auto w-full max-w-2xl rounded-[1.75rem] border border-glass-border/80 bg-background/70 px-5 pb-3 pt-3 shadow-lift backdrop-blur-2xl sm:px-7 sm:pt-4">
+        <div className="pointer-events-auto mx-auto w-full max-w-3xl rounded-[1.75rem] border border-glass-border/80 bg-background/70 px-5 pb-3 pt-3 shadow-lift backdrop-blur-2xl sm:px-7 sm:pt-4">
           <ProgressBar duration={duration} subscribeTime={player.subscribeTime} onSeek={player.seek} />
-          <div className="mt-1">
-            <PlayerControls
-              isPlaying={player.isPlaying}
-              onToggle={player.toggle}
-              onPrevious={goPrevious}
-              onNext={() => (nextItem ? goTo(nextItem.id, player.isPlaying) : player.seek(duration))}
-            />
+          <div className="mt-1 grid grid-cols-2 items-center gap-y-2 sm:grid-cols-[1fr_auto_1fr]">
+            <div className="flex justify-start">
+              {playerLyrics && (
+                <ScriptToggle
+                  mode={scriptMode}
+                  onChange={setScriptMode}
+                  needsRomanization={needsRomanization}
+                  romanizing={romanizationLoading}
+                  onRomanize={romanizeLyrics}
+                />
+              )}
+            </div>
+            <div className="order-last col-span-2 sm:order-none sm:col-span-1">
+              <PlayerControls
+                isPlaying={player.isPlaying}
+                onToggle={player.toggle}
+                onPrevious={goPrevious}
+                onNext={() => (nextItem ? goTo(nextItem.id, player.isPlaying) : player.seek(duration))}
+              />
+            </div>
+            <div className="flex items-center justify-end gap-1.5">
+              {playerLyrics && (
+                <>
+                  <SyncChip
+                    aligned={wordsAligned}
+                    needsAlignment={needsWordAlignment}
+                    loading={wordAlignmentLoading}
+                    onAlign={alignWordTimings}
+                  />
+                  <TranslationMenu
+                    language={translationLanguage}
+                    onLanguageChange={setTranslationLanguage}
+                    display={translationDisplay}
+                    onDisplayChange={setTranslationDisplay}
+                    needsTranslation={needsTranslation}
+                    loading={translationLoading}
+                    onTranslate={translateLyrics}
+                  />
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
