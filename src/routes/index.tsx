@@ -1,7 +1,7 @@
 import { AccountButton } from "@/components/AccountButton";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, AudioLines, Disc3 } from "lucide-react";
+import { ArrowRight, Disc3 } from "lucide-react";
 import { listRecentSongs } from "@/api/songs";
 import { formatTime } from "@/hooks/useAudioPlayer";
 import type { LibrarySong } from "@/lib/songs.functions";
@@ -83,12 +83,10 @@ function Home() {
 
   return (
     <main className="grain bg-stage min-h-screen bg-background">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:px-8 sm:py-5">
-        <Link to="/" className="inline-flex shrink-0 items-center gap-2 font-display text-sm font-semibold tracking-tight">
-          <span className="inline-flex size-7 items-center justify-center rounded-full border border-primary/40 text-primary">
-            <AudioLines className="size-3.5" />
-          </span>
-          <span className="text-primary">Asvari</span>
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-8 sm:py-4">
+        <Link to="/" aria-label="Asvari home" className="inline-flex shrink-0 items-center gap-2.5 sm:gap-3">
+          <img src="/logo-mark.svg" alt="" aria-hidden className="h-8 w-auto sm:h-10" />
+          <span className="font-display text-2xl font-semibold tracking-tight text-primary sm:text-3xl">Asvari</span>
         </Link>
         <nav className="flex shrink-0 items-center gap-1 sm:gap-2">
           <AccountButton />
@@ -101,20 +99,20 @@ function Home() {
         </nav>
       </header>
 
-      <section className="mx-auto grid min-h-[540px] w-full max-w-6xl items-center gap-9 px-4 pb-14 pt-10 sm:min-h-[580px] sm:gap-12 sm:px-8 sm:pb-16 sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-20 lg:pt-20">
+      <section className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 pb-10 pt-6 sm:gap-10 sm:px-8 sm:pb-12 sm:pt-8 lg:min-h-[460px] lg:grid-cols-[1fr_1fr] lg:gap-14 lg:pt-6">
         <div className="animate-rise-in">
           <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">
             <span className="h-px w-5 bg-primary" /> Lyrics that follow your song
           </p>
-          <h1 className="mt-4 max-w-2xl font-display text-[3rem] leading-[0.94] tracking-[-0.06em] min-[380px]:text-[3.35rem] sm:mt-5 sm:text-[6.3rem] lg:text-[7.4rem]">
+          <h1 className="mt-3 max-w-xl font-display text-[2.4rem] leading-[0.98] tracking-[-0.05em] min-[380px]:text-[2.7rem] sm:mt-4 sm:text-[3.6rem] lg:text-[4.2rem]">
             Follow every lyric.
             <br />
-            <span className="font-display italic tracking-[-0.06em] text-primary">In any script.</span>
+            <span className="font-display italic tracking-[-0.05em] text-primary">In any script.</span>
           </h1>
-          <p className="mt-5 max-w-sm text-xs leading-5 text-muted-foreground sm:mt-6 sm:text-sm sm:leading-6">
+          <p className="mt-4 max-w-sm text-xs leading-5 text-muted-foreground sm:mt-5 sm:text-sm sm:leading-6">
             Upload a song and follow its lyrics as it plays. Switch between the original script and a Latin-letter pronunciation, or request a translation when you need one.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-4">
+          <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6 sm:gap-4">
             <Link to="/upload" className="inline-flex items-center gap-3 rounded-full bg-primary px-5 py-3 text-xs font-bold uppercase tracking-[0.1em] text-primary-foreground shadow-glow transition-transform hover:-translate-y-0.5">
               Upload a song <ArrowRight className="size-3.5" />
             </Link>
@@ -125,21 +123,21 @@ function Home() {
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[450px] lg:justify-self-end">
+        <div className="relative mx-auto w-full max-w-[400px] lg:justify-self-end">
           <div className="pointer-events-none absolute -inset-3 rounded-[42%] border border-primary/[0.08]" />
-          <div className="pointer-events-none absolute left-1/2 top-1/2 size-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/10 sm:size-[420px]" />
-          <div className="animate-orbit pointer-events-none absolute left-1/2 top-1/2 hidden size-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/[0.06] sm:block sm:size-[520px]" />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 size-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/10 sm:size-[380px]" />
+          <div className="animate-orbit pointer-events-none absolute left-1/2 top-1/2 hidden size-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/[0.06] sm:block sm:size-[470px]" />
           <div id="lyric-preview" className="scroll-mt-6">
             <LatestSongMiniPlayer song={songs?.[0] ?? null} loading={songs === null} unavailable={loadError} />
           </div>
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl border-t border-glass-border/60 px-4 pb-12 pt-8 sm:px-8 sm:pb-16 sm:pt-12">
+      <section className="mx-auto w-full max-w-6xl border-t border-glass-border/60 px-4 pb-10 pt-7 sm:px-8 sm:pb-12 sm:pt-10">
         <div className="flex items-end justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Your archive</p>
-            <h2 className="mt-2 font-display text-xl tracking-[-0.04em] sm:text-3xl">Your songs</h2>
+            <h2 className="mt-2 font-display text-xl tracking-[-0.04em] sm:text-2xl">Your songs</h2>
           </div>
           <Link to="/library" className="pb-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary">{songs?.length ? `${songs.length} songs` : "Open library"}</Link>
         </div>
@@ -175,12 +173,12 @@ function Home() {
         )}
       </section>
 
-      <section aria-labelledby="how-it-works-title" className="mx-auto w-full max-w-6xl border-t border-glass-border/60 px-4 py-10 sm:px-8 sm:py-14">
+      <section aria-labelledby="how-it-works-title" className="mx-auto w-full max-w-6xl border-t border-glass-border/60 px-4 py-8 sm:px-8 sm:py-12">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">How it works</p>
-        <h2 id="how-it-works-title" className="mt-2 max-w-2xl font-display text-2xl tracking-[-0.04em] sm:text-4xl">
+        <h2 id="how-it-works-title" className="mt-2 max-w-2xl font-display text-2xl tracking-[-0.04em] sm:text-3xl">
           Your song, with lyrics you can follow.
         </h2>
-        <div className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-4">
+        <div className="mt-6 grid gap-3 sm:mt-7 sm:grid-cols-3 sm:gap-4">
           {[
             { number: "01", title: "Upload a track", copy: "Choose an MP3, MP4, WAV or M4A file up to 20 MB." },
             { number: "02", title: "Review the lyrics", copy: "Asvari transcribes the vocals. Correct words or timing in the editor if needed." },
