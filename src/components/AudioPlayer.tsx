@@ -286,7 +286,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
         </div>
       </header>
 
-      <div className={`mx-auto flex w-full flex-1 px-4 sm:px-8 ${isFullscreen ? "min-h-0 max-w-[1600px] flex-col gap-3 overflow-hidden pb-56 pt-3 sm:pb-48 md:flex-row md:gap-4 md:pb-44 lg:gap-5 lg:pb-3" : "max-w-6xl flex-col gap-6 pb-56 pt-6 sm:gap-8 sm:pb-48 sm:pt-8 lg:min-h-0 lg:flex-row lg:gap-12 lg:pb-3 lg:pt-4"}`}>
+      <div className={`mx-auto flex w-full flex-1 px-4 sm:px-8 ${isFullscreen ? "min-h-0 max-w-[1600px] flex-col gap-3 overflow-hidden pb-36 pt-3 sm:pb-36 md:flex-row md:gap-4 md:pb-32 lg:gap-5 lg:pb-3" : "max-w-6xl flex-col gap-6 pb-36 pt-6 sm:gap-8 sm:pb-36 sm:pt-8 lg:min-h-0 lg:flex-row lg:gap-12 lg:pb-3 lg:pt-4"}`}>
         {/* Artwork + metadata: sized from the available height so it never forces a scroll.
             Hidden while the lyrics card is expanded so the lyrics get the whole stage. */}
         <aside className={isFullscreen ? "flex min-h-0 w-full shrink-0 flex-col gap-3 overflow-y-auto pr-1 md:w-[280px] lg:w-[360px]" : `${lyricsExpanded ? "hidden " : ""}flex flex-col gap-6 lg:h-full lg:min-h-0 lg:w-[290px] lg:shrink-0 lg:justify-center lg:gap-4 xl:w-[320px]`}>
@@ -327,7 +327,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
             isFullscreen
               ? "min-h-0 flex-1 md:h-full"
               : lyricsExpanded
-                ? "min-h-[calc(100dvh-20rem)] flex-1 lg:min-h-0"
+                ? "min-h-[calc(100dvh-15rem)] flex-1 lg:min-h-0"
                 : "flex-none lg:flex-1 lg:justify-center lg:min-h-0"
           }`}
           aria-label="Synchronized lyrics"
@@ -378,9 +378,10 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
 
       {/* Bottom bar: floats over the page on small screens, sits in the layout on desktop */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-5 lg:pointer-events-auto lg:static lg:shrink-0 lg:pb-3">
-        <div className="pointer-events-auto mx-auto w-full max-w-3xl rounded-[1.75rem] border border-glass-border/80 bg-background/70 px-5 pb-3 pt-3 shadow-lift backdrop-blur-2xl sm:px-7">
+        <div className="pointer-events-auto mx-auto w-full max-w-3xl rounded-[1.75rem] border border-glass-border/80 bg-background/70 px-3 pb-2 pt-2.5 shadow-lift backdrop-blur-2xl sm:px-7 sm:pb-3 sm:pt-3">
           <ProgressBar duration={duration} subscribeTime={player.subscribeTime} onSeek={player.seek} />
-          <div className="grid grid-cols-2 items-center gap-y-2 sm:grid-cols-[1fr_auto_1fr]">
+          {/* Everything on a single row: script toggle · transport · sync + translation */}
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
             <div className="flex justify-start">
               {playerLyrics && (
                 <ScriptToggle
@@ -392,14 +393,12 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
                 />
               )}
             </div>
-            <div className="order-last col-span-2 sm:order-none sm:col-span-1">
-              <PlayerControls
-                isPlaying={player.isPlaying}
-                onToggle={player.toggle}
-                onPrevious={goPrevious}
-                onNext={() => (nextItem ? goTo(nextItem.id, player.isPlaying) : player.seek(duration))}
-              />
-            </div>
+            <PlayerControls
+              isPlaying={player.isPlaying}
+              onToggle={player.toggle}
+              onPrevious={goPrevious}
+              onNext={() => (nextItem ? goTo(nextItem.id, player.isPlaying) : player.seek(duration))}
+            />
             <div className="flex items-center justify-end gap-1.5">
               {playerLyrics && (
                 <>
