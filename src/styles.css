@@ -123,12 +123,28 @@
   }
 }
 
-/* Ambient cinematic backdrop */
+/*
+ * Phones: shrink the whole interface smoothly on narrow screens instead of
+ * letting everything wrap and stack at full size. 100% from about 400px wide,
+ * down to 84% on very narrow phones.
+ */
+@media (max-width: 639px) {
+  html {
+    font-size: clamp(84%, 4.1vw, 100%);
+  }
+}
+
+/*
+ * Ambient cinematic backdrop. The glows are fixed-size circles, not percentages
+ * of the element, so they stay round on tall, narrow phone pages instead of
+ * stretching into vertical bands.
+ */
 @utility bg-stage {
   background-image:
-    radial-gradient(60% 55% at 15% 5%, oklch(0.82 0.145 78 / 0.16), transparent 70%),
-    radial-gradient(55% 50% at 90% 15%, oklch(0.74 0.11 195 / 0.14), transparent 70%),
-    radial-gradient(80% 60% at 50% 110%, oklch(0.4 0.06 280 / 0.35), transparent 70%);
+    radial-gradient(circle 560px at 15% 0%, oklch(0.82 0.145 78 / 0.16), transparent 70%),
+    radial-gradient(circle 520px at 92% 6%, oklch(0.74 0.11 195 / 0.14), transparent 70%),
+    radial-gradient(circle 760px at 50% 100%, oklch(0.4 0.06 280 / 0.35), transparent 70%);
+  background-repeat: no-repeat;
 }
 
 @utility glass-panel {
