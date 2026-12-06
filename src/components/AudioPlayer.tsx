@@ -7,7 +7,7 @@ import { SingAlongMenu } from "./SingAlongMenu";
 import { VolumeMenu } from "./VolumeMenu";
 import { ScriptToggle, SyncChip, TranslationMenu } from "./LyricControls";
 import { consumeAutoplay, loadQueue, requestAutoplay, type QueueItem } from "@/lib/play-queue";
-import { ArrowLeft, House, Maximize2, Minimize2 } from "lucide-react";
+import { ArrowLeft, Expand, House, Maximize2, Minimize2, Shrink } from "lucide-react";
 import { toast } from "sonner";
 import { AmbientGlow } from "./AmbientGlow";
 import { AlbumArtwork } from "./AlbumArtwork";
@@ -45,6 +45,8 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
   const player = useAudioPlayer(song.audioFileUrl || undefined);
   const shellRef = useRef<HTMLDivElement | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  /** Lyrics start as a compact card (like Spotify); this opens the full-height view. */
+  const [lyricsExpanded, setLyricsExpanded] = useState(false);
   const [playerLyrics, setPlayerLyrics] = useState(lyrics);
   const [translationLanguage, setTranslationLanguage] = useState("en");
   const [scriptMode, setScriptMode] = useState<LyricsScriptMode>("original");
@@ -52,6 +54,9 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
   const [translationLoading, setTranslationLoading] = useState(false);
   const [romanizationLoading, setRomanizationLoading] = useState(false);
   const [wordAlignmentLoading, setWordAlignmentLoading] = useState(false);
+
+  // Fullscreen always shows the whole lyrics view.
+  const lyricsOpen = isFullscreen || lyricsExpanded;
 
   useEffect(() => setPlayerLyrics(lyrics), [lyrics]);
 
@@ -206,10 +211,13 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
       }
       if (e.code === "ArrowRight") player.skip(5);
       if (e.code === "ArrowLeft") player.skip(-5);
+      if (e.code === "Escape") setLyricsExpanded(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [player]);
+
+  const hasLyricLines = Boolean(playerLyrics && playerLyrics.lines.length > 0);
 
   return (
     <div
@@ -279,8 +287,9 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
       </header>
 
       <div className={`mx-auto flex w-full flex-1 px-4 sm:px-8 ${isFullscreen ? "min-h-0 max-w-[1600px] flex-col gap-3 overflow-hidden pb-56 pt-3 sm:pb-48 md:flex-row md:gap-4 md:pb-44 lg:gap-5 lg:pb-3" : "max-w-6xl flex-col gap-6 pb-56 pt-6 sm:gap-8 sm:pb-48 sm:pt-8 lg:min-h-0 lg:flex-row lg:gap-12 lg:pb-3 lg:pt-4"}`}>
-        {/* Artwork + metadata: sized from the available height so it never forces a scroll */}
-        <aside className={isFullscreen ? "flex min-h-0 w-full shrink-0 flex-col gap-3 overflow-y-auto pr-1 md:w-[280px] lg:w-[360px]" : "flex flex-col gap-6 lg:h-full lg:min-h-0 lg:w-[290px] lg:shrink-0 lg:justify-center lg:gap-4 xl:w-[320px]"}>
+        {/* Artwork + metadata: sized from the available height so it never forces a scroll.
+            Hidden while the lyrics card is expanded so the lyrics get the whole stage. */}
+        <aside className={isFullscreen ? "flex min-h-0 w-full shrink-0 flex-col gap-3 overflow-y-auto pr-1 md:w-[280px] lg:w-[360px]" : `${lyricsExpanded ? "hidden " : ""}flex flex-col gap-6 lg:h-full lg:min-h-0 lg:w-[290px] lg:shrink-0 lg:justify-center lg:gap-4 xl:w-[320px]`}>
           {isFullscreen && (
             <div className="flex items-center gap-3 lg:hidden">
               <div className="size-11 shrink-0 overflow-hidden rounded-xl sm:size-12">
@@ -312,11 +321,46 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
           </div>
         </aside>
 
-        {/* Live lyrics: fills whatever height is left */}
-        <section className={`flex flex-1 flex-col gap-3 ${isFullscreen ? "min-h-0 md:h-full" : "min-h-[55vh] lg:min-h-0"}`} aria-label="Synchronized lyrics">
-          <div className={`relative flex-1 overflow-hidden rounded-3xl border border-glass-border/80 bg-foreground/[0.035] shadow-lift backdrop-blur-2xl ${isFullscreen ? "min-h-0" : "min-h-[40vh] lg:min-h-0"}`}>
+        {/* Live lyrics: a compact card by default, the whole stage once expanded */}
+        <section
+          className={`flex flex-col gap-3 ${
+            isFullscreen
+              ? "min-h-0 flex-1 md:h-full"
+              : lyricsExpanded
+                ? "min-h-[calc(100dvh-20rem)] flex-1 lg:min-h-0"
+                : "flex-none lg:flex-1 lg:justify-center lg:min-h-0"
+          }`}
+          aria-label="Synchronized lyrics"
+        >
+          <div
+            className={`relative overflow-hidden rounded-3xl border border-glass-border/80 bg-foreground/[0.035] shadow-lift backdrop-blur-2xl ${
+              lyricsOpen
+                ? `flex-1 ${isFullscreen ? "min-h-0" : "min-h-[40vh] lg:min-h-0"}`
+                : "h-[17rem] flex-none sm:h-[19rem] lg:h-[22rem]"
+            }`}
+          >
             <AmbientGlow audio={player.audioEl} isPlaying={player.isPlaying} />
-            <div className={`relative h-full px-3 sm:px-5 ${isFullscreen ? "min-h-0" : "min-h-[40vh] lg:min-h-0"}`}>
+
+            {hasLyricLines && (
+              <>
+                <p className="pointer-events-none absolute left-5 top-4 z-10 text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+                  Lyrics
+                </p>
+                {!isFullscreen && (
+                  <button
+                    type="button"
+                    onClick={() => setLyricsExpanded((open) => !open)}
+                    aria-expanded={lyricsExpanded}
+                    aria-label={lyricsExpanded ? "Collapse lyrics" : "Expand lyrics"}
+                    className="absolute right-3 top-3 z-10 inline-flex size-9 items-center justify-center rounded-full border border-glass-border/80 bg-background/60 text-foreground/80 backdrop-blur-xl transition-colors hover:bg-glass hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                  >
+                    {lyricsExpanded ? <Shrink className="size-4" aria-hidden /> : <Expand className="size-4" aria-hidden />}
+                  </button>
+                )}
+              </>
+            )}
+
+            <div className={`relative h-full px-3 sm:px-5 ${lyricsOpen ? (isFullscreen ? "min-h-0" : "min-h-[40vh] lg:min-h-0") : ""}`}>
               <LyricsDisplay
                 lyrics={playerLyrics}
                 subscribeTime={player.subscribeTime}
@@ -325,6 +369,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
                 scriptMode={scriptMode}
                 translationDisplay={translationDisplay}
                 isFullscreen={isFullscreen}
+                compact={!lyricsOpen}
               />
             </div>
           </div>
