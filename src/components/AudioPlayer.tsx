@@ -38,7 +38,7 @@ const navPill =
 const actionBtn =
   "inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-full px-2 text-sm font-medium text-foreground/70 transition-colors hover:bg-glass hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 data-[state=open]:bg-glass data-[state=open]:text-foreground sm:h-10 sm:min-w-10 sm:px-3 [&_.player-action-label]:hidden xl:[&_.player-action-label]:inline";
 
-const Divider = () => <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-glass-border" />;
+const Divider = () => <span aria-hidden className="mx-1 hidden h-5 w-px shrink-0 bg-glass-border sm:block" />;
 
 /** The full immersive player: artwork + metadata, live lyrics, transport. */
 export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
@@ -214,12 +214,13 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
   return (
     <div
       ref={shellRef}
-      className={`bg-stage relative flex flex-col bg-background ${isFullscreen ? "h-dvh min-h-0 overflow-hidden" : "min-h-screen lg:h-dvh lg:min-h-0 lg:overflow-y-auto"}`}
+      className={`bg-stage relative flex w-full max-w-full flex-col bg-background ${isFullscreen ? "h-dvh min-h-0 overflow-hidden" : "min-h-dvh lg:h-dvh lg:min-h-0 lg:overflow-y-auto"}`}
     >
       <audio ref={player.attach} {...player.audioProps} className="hidden" />
 
       <header className="sticky top-0 z-20 shrink-0 px-3 pt-2 sm:px-8 sm:pt-3">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 rounded-full border border-glass-border/80 bg-background/55 p-1.5 shadow-lift backdrop-blur-2xl">
+        {/* The buttons wrap onto a second row on narrow screens instead of running off the edge */}
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-[1.5rem] border border-glass-border/80 bg-background/55 p-1.5 shadow-lift backdrop-blur-2xl sm:flex-nowrap sm:rounded-full">
           <nav aria-label="Navigation" className="flex items-center gap-0.5">
             <Link to="/library" className={navPill} aria-label="Library">
               <ArrowLeft className="size-4" aria-hidden />
@@ -236,7 +237,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
             <span className="truncate">{player.isPlaying ? "Now playing" : "Paused"}</span>
           </p>
 
-          <nav aria-label="Player actions" className="flex items-center gap-0.5">
+          <nav aria-label="Player actions" className="flex min-w-0 flex-wrap items-center justify-end gap-0.5 sm:flex-nowrap">
             {!shared && (
               <>
                 <UpNextDrawer
@@ -331,7 +332,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
       </div>
 
       {/* Bottom bar: floats over the page on small screens, sits in the layout on desktop */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 px-3 pb-3 sm:px-8 sm:pb-5 lg:pointer-events-auto lg:static lg:shrink-0 lg:pb-3">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-5 lg:pointer-events-auto lg:static lg:shrink-0 lg:pb-3">
         <div className="pointer-events-auto mx-auto w-full max-w-3xl rounded-[1.75rem] border border-glass-border/80 bg-background/70 px-5 pb-3 pt-3 shadow-lift backdrop-blur-2xl sm:px-7">
           <ProgressBar duration={duration} subscribeTime={player.subscribeTime} onSeek={player.seek} />
           <div className="grid grid-cols-2 items-center gap-y-2 sm:grid-cols-[1fr_auto_1fr]">
