@@ -152,14 +152,14 @@ function Home() {
         ) : songs.length > 0 ? (
           <ul className="mt-4 divide-y divide-glass-border/50 sm:mt-5">
             {songs.slice(0, 3).map((song) => (
-              <li key={song.id} className="flex items-center gap-3 py-2.5 sm:py-3">
-                <button type="button" onClick={() => navigate({ to: song.processingStatus === "READY" ? "/player/$songId" : "/processing/$songId", params: { songId: song.id } })} className="group flex min-w-0 flex-1 items-center gap-3 text-left">
-                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-glass-border bg-gradient-to-br from-primary/20 to-accent/10 text-primary sm:size-10"><Disc3 className="size-4 transition-transform group-hover:rotate-12 sm:size-5" /></span>
+              <li key={song.id} className="flex items-center gap-3 py-1 sm:py-1.5">
+                <button type="button" onClick={() => navigate({ to: song.processingStatus === "READY" ? "/player/$songId" : "/processing/$songId", params: { songId: song.id } })} className="group -mx-2 flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-xl px-2 py-2 text-left transition-all duration-200 hover:-translate-y-px hover:bg-glass hover:shadow-lift focus-visible:bg-glass focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:translate-y-0 active:scale-[0.995] sm:py-2.5">
+                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-glass-border bg-gradient-to-br from-primary/20 to-accent/10 text-primary transition-all duration-200 group-hover:border-primary/50 group-hover:shadow-glow group-focus-visible:border-primary/50 sm:size-10"><Disc3 className="size-4 transition-transform duration-500 group-hover:rotate-[60deg] sm:size-5" /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-display text-sm font-semibold">{song.title}</span>
+                    <span className="block truncate font-display text-sm font-semibold transition-colors group-hover:text-primary">{song.title}</span>
                     <span className="mt-0.5 block truncate text-xs text-muted-foreground">{song.artist} <span className="mx-1 text-primary/60">·</span> {song.lineCount ? `${song.lineCount} lines` : "Preparing lyrics"}</span>
                   </span>
-                  <span className="hidden text-xs tabular-nums text-muted-foreground sm:block">{song.duration ? formatTime(song.duration) : "—"}</span>
+                  <span className="hidden text-xs tabular-nums text-muted-foreground transition-colors group-hover:text-foreground sm:block">{song.duration ? formatTime(song.duration) : "—"}</span>
                 </button>
               </li>
             ))}
