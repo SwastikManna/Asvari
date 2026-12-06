@@ -1,3 +1,5 @@
+import { captureError } from "./sentry";
+
 type LovableErrorOptions = {
   mechanism?: "manual" | "onerror" | "unhandledrejection" | "react_error_boundary";
   handled?: boolean;
@@ -26,6 +28,7 @@ declare global {
 
 export function reportLovableError(error: unknown, context: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
+  void captureError(error, { mechanism: "react_error_boundary", boundary: typeof context["boundary"] === "string" ? context["boundary"] : "route" });
   window.__lovableEvents?.captureException?.(
     error,
     {

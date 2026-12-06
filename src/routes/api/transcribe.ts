@@ -5,6 +5,7 @@ import type { SyncedLyrics } from "@/types/lyrics";
 import { MAX_SONG_FILE_BYTES, MAX_SONG_FILE_LABEL } from "@/lib/song-constraints";
 import { isDeviceId } from "@/lib/device-id";
 import { limitRequest } from "@/lib/rate-limit";
+import { captureError } from "@/lib/sentry";
 
 const MODEL = "google/gemini-3.8-flash";
 
@@ -87,6 +88,8 @@ async function alignSavedLyrics(id: string, deviceId: string, request: Request) 
   } catch (error) {
     if (request.signal.aborted) return failed("unavailable");
     console.error("[align] Word alignment failed:", error instanceof Error ? error.message : error);
+    // A song that just can't be matched is normal; provider and configuration trouble is not.
+    if (!(error instanceof AlignmentError && error.reason === "no_match")) await captureError(error, { where: "align", reason: error instanceof AlignmentError ? error.reason : "unavailable" });
     return failed(error instanceof AlignmentError ? error.reason : "unavailable");
   }
 }

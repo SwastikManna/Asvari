@@ -43,3 +43,7 @@ Songs and playlists belong to an anonymous library id kept in the browser (or to
 - A library that is already linked to one account can't be claimed by another.
 - Uploads, transcription, romanization, translation and word alignment are rate limited per library and per network address, a library holds at most 200 songs, and a song whose lyrics are finished is never transcribed again. The limiter keeps its counts in server memory, so it is a brake on abuse rather than an exact global quota.
 - Anyone who has a library's backup file or id can use and delete that library. For stronger guarantees, sign in so the library is tied to an account.
+
+## Error reporting
+
+Uncaught browser errors, route error screens, server errors and failed word alignment or romanization are sent to the Sentry project `darkdomain/asvari` by `src/lib/sentry.ts`. It uses no extra package (the official TanStack Start SDK needs a newer `@tanstack/react-start` than this app uses) and sends only the error text, a stack trace and the page path, with ids replaced by `<id>`. The DSN in that file is a public client key. Traces, logs and session replay need the full SDK; see the roadmap.

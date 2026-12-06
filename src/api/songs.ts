@@ -1,3 +1,4 @@
+import { captureError } from "@/lib/sentry";
 import {
   LEGACY_LIBRARY_BACKUP_FORMAT,
   LEGACY_STORAGE_KEYS,
@@ -216,6 +217,7 @@ export async function processSong(
       const romanizations = await romanizeSavedSong(id, getDeviceId(), signal).catch((error: unknown) => {
         if (signal?.aborted) throw error;
         console.error("[processing] Romanization failed:", error);
+        void captureError(error, { where: "romanize", handled: true });
         return null;
       });
       if (!romanizations) warnings.push("Phonetic (romanized) lyrics couldn't be written. You can try again from the player.");
@@ -234,6 +236,7 @@ export async function processSong(
       const result = await alignSavedSong(id, getDeviceId(), signal).catch((error: unknown) => {
         if (signal?.aborted) throw error;
         console.error("[processing] Word alignment failed:", error);
+        void captureError(error, { where: "word_alignment", handled: true });
         return null;
       });
       if (result) lyrics = result.lyrics;

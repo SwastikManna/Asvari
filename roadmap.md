@@ -10,6 +10,8 @@
 
 - [x] Security hardening: opaque audio paths, strict library ids, shorter share links, rate limits and credit guards
 
+- [x] Error reporting to Sentry (errors only, no extra dependency)
+
 ## Next
 - [ ] Tests for the processing pipeline and the share-link player
 - [ ] Check the player on real phones (header and bottom bar are crowded on narrow screens)
@@ -19,4 +21,5 @@
 - [ ] Move the public URL and social-card links to Asvari once the domain is changed in Lovable
 - [ ] Require sign-in for libraries (instead of an anonymous browser id) and add row-level security policies, which would remove the remaining shared-secret risk
 - [ ] Store rate-limit counters in the database so limits hold across server instances
+- [ ] Switch to the full Sentry SDK (`@sentry/tanstackstart-react`) after upgrading `@tanstack/react-start` to 1.169 or newer, for traces, logs, replay and source maps
 

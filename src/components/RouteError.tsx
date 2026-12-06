@@ -1,7 +1,13 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { reportLovableError } from "@/lib/lovable-error-reporting";
 
 /** A calm, consistent fallback for route-level rendering failures. */
-export function RouteError() {
+export function RouteError({ error }: { error?: unknown } = {}) {
+  useEffect(() => {
+    if (error !== undefined) reportLovableError(error, { boundary: "route_error_component" });
+  }, [error]);
+
   return (
     <main
       className="bg-stage flex min-h-[60vh] flex-col items-center justify-center bg-background px-5 py-16 text-center"
