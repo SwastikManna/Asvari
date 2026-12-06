@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { normalizeLyrics } from "@/lib/ai-transcription";
-import { forceAlignLyricsToAudio } from "@/lib/forced-alignment";
+import { AlignmentError, forceAlignLyricsToAudio } from "@/lib/forced-alignment";
 import type { SyncedLyrics } from "@/types/lyrics";
 import { MAX_SONG_FILE_BYTES, MAX_SONG_FILE_LABEL } from "@/lib/song-constraints";
 
@@ -49,29 +49,28 @@ async function alignSavedLyrics(id: string, deviceId: string, request: Request) 
       return copy;
     }),
   };
+  // Only the lyrics are written here. The song's processing status is left alone: the
+  // song is already playable, and a status other than READY would send the Library
+  // back through the full transcription pipeline if this request were cut off.
   const save = async (lyrics: SyncedLyrics) => {
-    const { error } = await db
-      .from("songs" as never)
-      .update({ lyrics, processing_status: "READY", error_message: null } as never)
-      .eq("id", id);
+    const { error } = await db.from("songs" as never).update({ lyrics } as never).eq("id", id);
     if (error) throw new Error("Couldn't save lyric timing.");
   };
+  // On failure the saved lyrics are returned as they are, so a failed retry can never
+  // wipe word timings that were aligned earlier.
+  const failed = (reason: string) => json({ lyrics: saved, aligned: false, reason });
 
   const key = process.env["ELEVENLABS_API_KEY"];
-  if (!key) {
-    await save(lineOnly);
-    return json({ lyrics: lineOnly, aligned: false, reason: "not_configured" });
-  }
+  if (!key) return failed("not_configured");
 
-  if (row.file_size > MAX_SONG_FILE_BYTES) {
-    await save(lineOnly);
-    return json({ lyrics: lineOnly, aligned: false, reason: "unavailable" });
-  }
+  if (row.file_size > MAX_SONG_FILE_BYTES) return failed("file_too_large");
 
-  await db.from("songs" as never).update({ processing_status: "ALIGNING" } as never).eq("id", id);
   try {
     const { data: audio, error } = await db.storage.from(BUCKET).download(row.file_path);
-    if (error || !audio) throw new Error("Audio file unavailable.");
+    if (error || !audio) {
+      console.error("[align] Couldn't download the audio file.", error?.message);
+      return failed("audio_unavailable");
+    }
     const lines = await forceAlignLyricsToAudio({
       audio,
       fileName: row.file_name,
@@ -80,17 +79,13 @@ async function alignSavedLyrics(id: string, deviceId: string, request: Request) 
       apiKey: key,
       signal: request.signal,
     });
-    if (!lines) {
-      await save(lineOnly);
-      return json({ lyrics: lineOnly, aligned: false, reason: "unavailable" });
-    }
-
     const lyrics: SyncedLyrics = { ...lineOnly, lines, wordTimingSource: "audio-aligned" };
     await save(lyrics);
     return json({ lyrics, aligned: true });
-  } catch {
-    await save(lineOnly);
-    return json({ lyrics: lineOnly, aligned: false, reason: "unavailable" });
+  } catch (error) {
+    if (request.signal.aborted) return failed("unavailable");
+    console.error("[align] Word alignment failed:", error instanceof Error ? error.message : error);
+    return failed(error instanceof AlignmentError ? error.reason : "unavailable");
   }
 }
 

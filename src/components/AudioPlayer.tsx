@@ -17,7 +17,7 @@ import { PlayerControls } from "./PlayerControls";
 import { ProgressBar } from "./ProgressBar";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { getDeviceId, setSongDuration } from "@/api/songs";
-import { alignSavedSong } from "@/lib/ai-transcription";
+import { alignmentFailureMessage, alignSavedSong } from "@/lib/ai-transcription";
 import { romanizeSavedSong } from "@/lib/ai-romanization";
 import { translateSavedSong } from "@/lib/ai-translation";
 import type { Song } from "@/types/song";
@@ -119,9 +119,15 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
   const duration = player.duration || song.duration;
   const sourceLanguage = playerLyrics?.language.split("-")[0]?.toLowerCase();
   const sameLanguage = sourceLanguage === translationLanguage.toLowerCase();
-  const needsTranslation = Boolean(playerLyrics && !sameLanguage && playerLyrics.lines.some((line) => !line.translations?.[translationLanguage]?.trim()));
-  const needsRomanization = Boolean(playerLyrics?.lines.some((line) => !line.romanization?.trim()));
-  const needsWordAlignment = Boolean(playerLyrics?.lines.length && playerLyrics.wordTimingSource !== "audio-aligned");
+  const needsTranslation = !shared && Boolean(playerLyrics && !sameLanguage && playerLyrics.lines.some((line) => !line.translations?.[translationLanguage]?.trim()));
+  // Generating romanization, translation or word timings only works for the song's owner,
+  // so a share link just shows whatever the owner already saved.
+  const hasRomanization = Boolean(playerLyrics?.lines.some((line) => line.romanization?.trim()));
+  const hasTranslation = Boolean(playerLyrics?.lines.some((line) => Object.values(line.translations ?? {}).some((text) => text?.trim())));
+  const needsRomanization = !shared && Boolean(playerLyrics?.lines.some((line) => !line.romanization?.trim()));
+  const needsWordAlignment = !shared && Boolean(playerLyrics?.lines.length && playerLyrics.wordTimingSource !== "audio-aligned");
+  const showScriptToggle = Boolean(playerLyrics) && (!shared || hasRomanization);
+  const showTranslationMenu = Boolean(playerLyrics) && (!shared || hasTranslation);
   const wordsAligned = playerLyrics?.wordTimingSource === "audio-aligned";
 
   const alignWordTimings = async () => {
@@ -131,11 +137,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
       const result = await alignSavedSong(song.id, getDeviceId());
       setPlayerLyrics(result.lyrics);
       if (result.aligned) toast.success("Word timings aligned to the recording.");
-      else if (result.reason === "not_configured") {
-        toast.error("Word alignment isn't set up yet. Add ELEVENLABS_API_KEY to the app's server secrets.");
-      } else {
-        toast.error("The words couldn't be matched to this recording. Check the lyrics and try again.");
-      }
+      else toast.error(alignmentFailureMessage(result.reason));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Word alignment failed. Please try again.");
     } finally {
@@ -383,7 +385,7 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
           {/* Everything on a single row: script toggle · transport · sync + translation */}
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
             <div className="flex justify-start">
-              {playerLyrics && (
+              {showScriptToggle && (
                 <ScriptToggle
                   mode={scriptMode}
                   onChange={setScriptMode}
@@ -408,15 +410,17 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
                     loading={wordAlignmentLoading}
                     onAlign={alignWordTimings}
                   />
-                  <TranslationMenu
-                    language={translationLanguage}
-                    onLanguageChange={setTranslationLanguage}
-                    display={translationDisplay}
-                    onDisplayChange={setTranslationDisplay}
-                    needsTranslation={needsTranslation}
-                    loading={translationLoading}
-                    onTranslate={translateLyrics}
-                  />
+                  {showTranslationMenu && (
+                    <TranslationMenu
+                      language={translationLanguage}
+                      onLanguageChange={setTranslationLanguage}
+                      display={translationDisplay}
+                      onDisplayChange={setTranslationDisplay}
+                      needsTranslation={needsTranslation}
+                      loading={translationLoading}
+                      onTranslate={translateLyrics}
+                    />
+                  )}
                 </>
               )}
             </div>

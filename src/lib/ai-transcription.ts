@@ -59,7 +59,43 @@ export async function transcribeSavedSong(
 export interface WordAlignmentResult {
   lyrics: SyncedLyrics;
   aligned: boolean;
-  reason?: "not_configured" | "unavailable";
+  reason?: WordAlignmentFailure;
+}
+
+/** Why a word-alignment request didn't produce word timings. */
+export type WordAlignmentFailure =
+  | "not_configured"
+  | "auth_failed"
+  | "quota_exceeded"
+  | "rate_limited"
+  | "service_error"
+  | "no_match"
+  | "file_too_large"
+  | "audio_unavailable"
+  | "unavailable";
+
+/** A short message the player can show for each failure reason. */
+export function alignmentFailureMessage(reason: WordAlignmentFailure | undefined): string {
+  switch (reason) {
+    case "not_configured":
+      return "Word alignment isn't set up yet. Add ELEVENLABS_API_KEY to the app's server secrets.";
+    case "auth_failed":
+      return "The ElevenLabs API key was rejected. Check ELEVENLABS_API_KEY in the app's server secrets.";
+    case "quota_exceeded":
+      return "The ElevenLabs account is out of credits. Add credits, then try again.";
+    case "rate_limited":
+      return "Word alignment is busy right now. Please try again in a minute.";
+    case "service_error":
+      return "The word alignment service is having trouble. Please try again later.";
+    case "no_match":
+      return "The words couldn't be matched to this recording. Check the lyrics and try again.";
+    case "file_too_large":
+      return "This audio file is too large for word alignment.";
+    case "audio_unavailable":
+      return "Couldn't load the saved audio for this song.";
+    default:
+      return "Word alignment didn't work this time. Please try again.";
+  }
 }
 
 /** Requests audio-based word timings for a saved song's current transcript. */
@@ -78,7 +114,7 @@ export async function alignSavedSong(
     error?: string;
     lyrics?: SyncedLyrics;
     aligned?: boolean;
-    reason?: WordAlignmentResult["reason"];
+    reason?: WordAlignmentFailure;
   };
   if (!res.ok || !body.lyrics) throw new Error(body.error ?? "Word alignment failed.");
   return {
