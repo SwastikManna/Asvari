@@ -64,21 +64,22 @@ export function LatestSongMiniPlayer({ song, loading = false, unavailable = fals
 
   return (
     <div className="relative w-full max-w-[480px] sm:animate-lyric-float">
-      <div className="glass-panel relative overflow-hidden rounded-[1.5rem] p-4 shadow-lift sm:rounded-[2rem] sm:p-9">
+      {/* Extra bottom padding on phones keeps the floating play pill off the time labels */}
+      <div className="glass-panel relative overflow-hidden rounded-[1.25rem] p-3.5 pb-8 shadow-lift sm:rounded-[2rem] sm:p-9">
         <div className="pointer-events-none absolute -right-16 -top-20 size-48 rounded-full bg-accent/10 blur-3xl" />
-        <div className="relative flex items-center justify-between gap-3 border-b border-glass-border/80 pb-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-primary/25 bg-primary/10 text-primary"><AudioLines className="size-3.5" /></span>
+        <div className="relative flex items-center justify-between gap-2 border-b border-glass-border/80 pb-3 sm:gap-3 sm:pb-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-primary/25 bg-primary/10 text-primary sm:size-8"><AudioLines className="size-3.5" /></span>
             <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary sm:text-xs">
                 {song ? "Live lyrics" : "Lyric preview"}
               </p>
-              <p className="mt-1 truncate text-xs text-muted-foreground">
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground sm:mt-1 sm:text-xs">
                 {song ? `${song.title} · ${song.artist}` : unavailable ? "Your archive is unavailable" : loading ? "Loading your archive…" : "Sample lyrics · no audio"}
               </p>
             </div>
           </div>
-          <span className="flex shrink-0 items-center gap-2 font-mono-ui text-xs uppercase tracking-[0.1em] text-muted-foreground">
+          <span className="flex shrink-0 items-center gap-1.5 font-mono-ui text-[11px] uppercase tracking-[0.1em] text-muted-foreground sm:gap-2 sm:text-xs">
             <span className={`size-1.5 rounded-full ${player.isPlaying ? "animate-signal-pulse bg-primary" : "bg-foreground/30"}`} />
             {player.isPlaying ? "Playing" : track ? "Ready" : song || loading ? "Loading" : unavailable ? "Unavailable" : "Sample"}
           </span>
@@ -86,8 +87,8 @@ export function LatestSongMiniPlayer({ song, loading = false, unavailable = fals
 
         {song ? (
           <>
-            <div className="relative mt-3 flex items-center justify-between gap-3">
-              <span className="font-mono-ui text-xs uppercase tracking-[0.1em] text-muted-foreground">
+            <div className="relative mt-2.5 flex items-center justify-between gap-2 sm:mt-3 sm:gap-3">
+              <span className="font-mono-ui text-[11px] uppercase tracking-[0.1em] text-muted-foreground sm:text-xs">
                 {lyrics ? `${lyrics.language} · ${lines.length} lines` : song.processingStatus === "READY" ? "Lyrics unavailable" : "Lyrics are being prepared"}
               </span>
               <div className="flex rounded-full border border-glass-border bg-background/45 p-0.5" role="group" aria-label="Lyric script">
@@ -95,7 +96,7 @@ export function LatestSongMiniPlayer({ song, loading = false, unavailable = fals
                   type="button"
                   aria-pressed={script === "original"}
                   onClick={() => setScript("original")}
-                  className={`rounded-full px-2 py-1.5 font-mono-ui text-xs uppercase tracking-[0.06em] transition-colors sm:px-2.5 ${script === "original" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`rounded-full px-2 py-1 font-mono-ui text-[11px] uppercase tracking-[0.06em] transition-colors sm:px-2.5 sm:py-1.5 sm:text-xs ${script === "original" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
                 >Original</button>
                 <button
                   type="button"
@@ -103,12 +104,12 @@ export function LatestSongMiniPlayer({ song, loading = false, unavailable = fals
                   onClick={() => setScript("romanized")}
                   disabled={!hasRomanization}
                   title={hasRomanization ? "Show romanized lyrics" : "Romanized lyrics are not available yet"}
-                  className={`rounded-full px-2 py-1.5 font-mono-ui text-xs uppercase tracking-[0.06em] transition-colors disabled:cursor-not-allowed disabled:opacity-35 sm:px-2.5 ${script === "romanized" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`rounded-full px-2 py-1 font-mono-ui text-[11px] uppercase tracking-[0.06em] transition-colors disabled:cursor-not-allowed disabled:opacity-35 sm:px-2.5 sm:py-1.5 sm:text-xs ${script === "romanized" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
                 >Romanized</button>
               </div>
             </div>
 
-            <div className="relative mt-4 min-h-[164px] overflow-hidden py-1 sm:min-h-[206px]" aria-live="polite">
+            <div className="relative mt-3 min-h-[128px] overflow-hidden py-1 sm:mt-4 sm:min-h-[206px]" aria-live="polite">
               {visibleLines.length > 0 ? visibleLines.map((line, index) => {
                 const lineIndex = firstVisibleIndex + index;
                 const isActive = lineIndex === focusedIndex;
@@ -118,7 +119,7 @@ export function LatestSongMiniPlayer({ song, loading = false, unavailable = fals
                     key={line.id}
                     type="button"
                     onClick={() => player.seek(line.start)}
-                    className={`block w-full py-2 text-left font-display leading-tight transition-all duration-500 ${isActive ? "scale-[1.02] text-xl text-foreground sm:text-3xl" : "text-lg text-foreground/25 sm:text-2xl"}`}
+                    className={`block w-full py-1.5 text-left font-display leading-tight transition-all duration-500 sm:py-2 ${isActive ? "scale-[1.02] text-lg text-foreground sm:text-3xl" : "text-base text-foreground/25 sm:text-2xl"}`}
                     style={{ transformOrigin: "left center" }}
                     aria-current={isActive ? "true" : undefined}
                   >
@@ -126,28 +127,28 @@ export function LatestSongMiniPlayer({ song, loading = false, unavailable = fals
                   </button>
                 );
               }) : loadFailed ? (
-                <p className="flex min-h-[164px] items-center text-sm text-muted-foreground">This track could not be loaded. Try opening it from your library.</p>
+                <p className="flex min-h-[128px] items-center text-sm text-muted-foreground sm:min-h-[164px]">This track could not be loaded. Try opening it from your library.</p>
               ) : track ? (
-                <p className="flex min-h-[164px] items-center text-sm text-muted-foreground">Lyrics will appear here when they are ready.</p>
+                <p className="flex min-h-[128px] items-center text-sm text-muted-foreground sm:min-h-[164px]">Lyrics will appear here when they are ready.</p>
               ) : (
-                <p className="flex min-h-[164px] items-center text-sm text-muted-foreground">Loading your latest song…</p>
+                <p className="flex min-h-[128px] items-center text-sm text-muted-foreground sm:min-h-[164px]">Loading your latest song…</p>
               )}
             </div>
 
-            <div className="relative mt-2">
+            <div className="relative mt-1 sm:mt-2">
               <ProgressBar duration={duration} subscribeTime={player.subscribeTime} onSeek={player.seek} disabled={!track?.song.audioFileUrl} />
             </div>
             <audio ref={player.attach} {...player.audioProps} preload="none" className="hidden" />
           </>
         ) : (
-          <div className="relative mt-5">
+          <div className="relative mt-4 sm:mt-5">
             <LyricsPreview />
           </div>
         )}
       </div>
 
       {song ? (
-        <div className="absolute -bottom-5 -left-3 inline-flex items-center gap-3 rounded-full border border-glass-border bg-card/90 px-3 py-2 shadow-lg backdrop-blur-xl sm:-left-5">
+        <div className="absolute -bottom-5 -left-2 inline-flex items-center gap-2.5 rounded-full border border-glass-border bg-card/90 px-2.5 py-1.5 shadow-lg backdrop-blur-xl sm:-left-5 sm:gap-3 sm:px-3 sm:py-2">
           <button
             type="button"
             onClick={player.toggle}
@@ -157,20 +158,20 @@ export function LatestSongMiniPlayer({ song, loading = false, unavailable = fals
           >
             {player.isPlaying ? <Pause className="size-3.5 fill-current" /> : <Play className="ml-0.5 size-3.5 fill-current" />}
           </button>
-          <span className="font-mono-ui text-xs uppercase tracking-[0.08em] text-muted-foreground">
-            {player.isPlaying ? "Now playing" : "Play your latest song"}
+          <span className="font-mono-ui text-[11px] uppercase tracking-[0.08em] text-muted-foreground sm:text-xs">
+            {player.isPlaying ? "Now playing" : "Play latest song"}
           </span>
           <Link to={playerPath} params={{ songId: song.id }} aria-label="Open full player" className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-primary">
             <ArrowRight className="size-3.5" />
           </Link>
         </div>
       ) : loading || unavailable ? (
-        <div className="absolute -bottom-5 -left-3 inline-flex items-center gap-3 rounded-full border border-glass-border bg-card/90 px-4 py-2.5 font-mono-ui text-xs uppercase tracking-[0.08em] text-muted-foreground shadow-lg backdrop-blur-xl sm:-left-5" role="status">
+        <div className="absolute -bottom-5 -left-2 inline-flex items-center gap-2.5 rounded-full border border-glass-border bg-card/90 px-3 py-2 font-mono-ui text-[11px] uppercase tracking-[0.08em] text-muted-foreground shadow-lg backdrop-blur-xl sm:-left-5 sm:gap-3 sm:px-4 sm:py-2.5 sm:text-xs" role="status">
           <span className="inline-flex size-5 items-center justify-center rounded-full bg-primary/15 text-primary"><Disc3 className="size-3" /></span>
           {loading ? "Loading your archive" : "Archive unavailable"}
         </div>
       ) : (
-        <Link to="/upload" className="absolute -bottom-5 -left-3 inline-flex items-center gap-3 rounded-full border border-glass-border bg-card/90 px-4 py-2.5 font-mono-ui text-xs uppercase tracking-[0.08em] text-muted-foreground shadow-lg backdrop-blur-xl transition-colors hover:text-foreground sm:-left-5">
+        <Link to="/upload" className="absolute -bottom-5 -left-2 inline-flex items-center gap-2.5 rounded-full border border-glass-border bg-card/90 px-3 py-2 font-mono-ui text-[11px] uppercase tracking-[0.08em] text-muted-foreground shadow-lg backdrop-blur-xl transition-colors hover:text-foreground sm:-left-5 sm:gap-3 sm:px-4 sm:py-2.5 sm:text-xs">
           <span className="inline-flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground"><Disc3 className="size-3" /></span>
           Upload a song
         </Link>
