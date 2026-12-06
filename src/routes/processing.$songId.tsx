@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { ProcessingStatus } from "@/components/ProcessingStatus";
 import { getSong, processSong, PROCESSING_STAGES } from "@/api/songs";
 import type { Song } from "@/types/song";
@@ -65,8 +66,15 @@ function ProcessingPage() {
       }
       setSong(found);
 
+      // A song that already failed is not re-analyzed (and re-billed) just by opening it
+      // from the Library; the person has to choose Retry.
+      if (found.processingStatus === "FAILED" && attempt === 0) {
+        setError("The last analysis of this song didn’t finish. Retrying uses AI credits again.");
+        return;
+      }
+
       try {
-        await processSong(
+        const warnings = await processSong(
           songId,
           (index) => {
             if (cancelled) return;
@@ -75,6 +83,7 @@ function ProcessingPage() {
           controller.signal,
         );
         if (!cancelled) {
+          for (const warning of warnings) toast.warning(warning);
           setStageIndex(PROCESSING_STAGES.length);
           setTimeout(
             () => navigate({ to: "/player/$songId", params: { songId } }),

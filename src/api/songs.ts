@@ -1,6 +1,6 @@
 import type { Song, SongStatus, ProcessingStatus } from "@/types/song";
 import type { Lyrics } from "@/types/lyrics";
-import { alignSavedSong, transcribeSavedSong } from "@/lib/ai-transcription";
+import { alignmentFailureMessage, alignSavedSong, transcribeSavedSong } from "@/lib/ai-transcription";
 import { romanizeSavedSong } from "@/lib/ai-romanization";
 import { alignLyricsToBeats, detectBeats } from "@/lib/beat-detection";
 import type { SyncedLyrics } from "@/types/lyrics";
@@ -181,12 +181,17 @@ export const PROCESSING_STAGES: ProcessingStage[] = [
   { key: "finalize", label: "Finalizing", doneLabel: "Ready to play", status: "READY", progress: 100, durationMs: 300 },
 ];
 
-/** Runs AI transcription for a saved song while stepping through the stages. */
+/**
+ * Runs AI transcription for a saved song while stepping through the stages.
+ * Optional steps (romanization, word timing, beat sync) never fail the whole run, but
+ * each one that doesn't work is reported in the returned list so the user can be told.
+ */
 export async function processSong(
   id: string,
   onStage?: (stageIndex: number, status: SongStatus) => void,
   signal?: AbortSignal,
-): Promise<void> {
+): Promise<string[]> {
+  const warnings: string[] = [];
   const transcription = transcribeSavedSong(id, getDeviceId(), signal);
   transcription.catch(() => {});
   // Beat detection runs in parallel with transcription; failures just skip alignment.
@@ -203,7 +208,12 @@ export async function processSong(
     onStage?.(i, { songId: id, processingStatus: stage.status, progress: stage.progress, stage: stage.label });
     if (stage.key === "transcribe") lyrics = await transcription;
     else if (stage.key === "romanize" && lyrics) {
-      const romanizations = await romanizeSavedSong(id, getDeviceId(), signal).catch(() => null);
+      const romanizations = await romanizeSavedSong(id, getDeviceId(), signal).catch((error: unknown) => {
+        if (signal?.aborted) throw error;
+        console.error("[processing] Romanization failed:", error);
+        return null;
+      });
+      if (!romanizations) warnings.push("Phonetic (romanized) lyrics couldn't be written. You can try again from the player.");
       if (romanizations && lyrics) {
         const currentLyrics: SyncedLyrics = lyrics;
         lyrics = {
@@ -216,10 +226,21 @@ export async function processSong(
       }
     }
     else if (stage.key === "word-align" && lyrics) {
-      const result = await alignSavedSong(id, getDeviceId(), signal).catch(() => null);
+      const result = await alignSavedSong(id, getDeviceId(), signal).catch((error: unknown) => {
+        if (signal?.aborted) throw error;
+        console.error("[processing] Word alignment failed:", error);
+        return null;
+      });
       if (result) lyrics = result.lyrics;
+      // Word timing is an optional feature: don't nag when it simply isn't configured.
+      if (!result?.aligned && result?.reason !== "not_configured") {
+        warnings.push(`Lines are synced, but not word by word. ${result ? alignmentFailureMessage(result.reason) : "Word alignment didn't run."}`);
+      }
     }
-    else if (stage.key === "beat") grid = await beats;
+    else if (stage.key === "beat") {
+      grid = await beats;
+      if (!grid) warnings.push("The beat couldn't be tracked, so lines keep their transcript timing.");
+    }
     else if (stage.key === "align" && lyrics) {
       if (grid && grid.confidence > 0.05) {
         // Beat snapping must not overwrite word boundaries measured from audio.
@@ -234,11 +255,15 @@ export async function processSong(
             bpm: grid.bpm,
             beatGrid: grid,
           },
-        }).catch(() => {});
+        }).catch((error: unknown) => {
+          console.error("[processing] Couldn't save beat-synced lyrics:", error);
+          warnings.push("Beat-synced timing couldn't be saved.");
+        });
       }
       await wait(stage.durationMs);
     } else await wait(stage.durationMs);
   }
+  return warnings;
 }
 
 export const ACCEPTED_AUDIO_TYPES = [".mp3", ".mp4", ".wav", ".m4a", ".flac"] as const;

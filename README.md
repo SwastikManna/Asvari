@@ -11,7 +11,22 @@ npm install
 npm run dev
 ```
 
+Other scripts: `npm run lint`, `npm run build`, and `npm test` (unit tests for the word-alignment matcher; needs Node 22.18 or newer).
+
 The app stores uploaded tracks and lyrics in Supabase. Configure the Supabase environment used by the server before uploading songs.
+
+## Configuration
+
+`.env` holds only the public Supabase values (project id, URL and publishable key), which Lovable generates and which are safe to ship to the browser. Everything below is a server-side secret: set it in Lovable Cloud or your local server environment, and never give it a `VITE_` prefix.
+
+| Name | Needed for |
+| --- | --- |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server access to songs and audio storage |
+| `LOVABLE_API_KEY` | AI transcription, romanization and translation |
+| `ELEVENLABS_API_KEY` | Optional. Word-by-word timing (see below) |
+| `LOVABLE_CRON_SECRET` | Scheduled jobs |
+
+Some browser storage keys and the published domain still use the earlier `lyricflow` name. Leave them: renaming the keys would disconnect people from the libraries stored in their browsers.
 
 ## Audio-based word timing
 

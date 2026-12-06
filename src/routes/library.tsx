@@ -2,10 +2,11 @@ import { AccountButton } from "@/components/AccountButton";
 import { BrandLogo } from "@/components/BrandLogo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, Play, Trash2, Plus, Grid3X3, Search, Upload } from "lucide-react";
+import { AudioLines, Download, LoaderCircle, Play, Trash2, Plus, Grid3X3, Search, Upload } from "lucide-react";
 import { AlbumArtwork } from "@/components/AlbumArtwork";
-import { deleteSong, downloadLibraryAccessBackup, getSongWithLyrics, listSongsPage, readLibraryAccessBackup, restoreLibraryAccess } from "@/api/songs";
+import { deleteSong, getDeviceId, downloadLibraryAccessBackup, getSongWithLyrics, listSongsPage, readLibraryAccessBackup, restoreLibraryAccess } from "@/api/songs";
 import { setQueue } from "@/lib/play-queue";
+import { alignmentFailureMessage, alignSavedSong } from "@/lib/ai-transcription";
 import { LyricExportMenu } from "@/components/LyricExportMenu";
 import { AddToPlaylistMenu } from "@/components/AddToPlaylistMenu";
 import { PlaylistsSection } from "@/components/PlaylistsSection";
@@ -67,6 +68,39 @@ function LibraryPage() {
   const [pendingDelete, setPendingDelete] = useState<LibrarySong | null>(null);
   const [pendingRestoreId, setPendingRestoreId] = useState<string | null>(null);
   const backupInput = useRef<HTMLInputElement | null>(null);
+  const [aligningAll, setAligningAll] = useState(false);
+  const alignable = (songs ?? []).filter((song) => song.processingStatus === "READY" && song.lineCount > 0 && !song.wordsAligned);
+
+  /** Aligns words for every loaded song that only has line timing, one at a time. */
+  const alignAll = async () => {
+    if (aligningAll || alignable.length === 0) return;
+    if (!window.confirm(`Align words for ${alignable.length} song${alignable.length === 1 ? "" : "s"}? This sends each song's audio to ElevenLabs and uses that account's credits.`)) return;
+    setAligningAll(true);
+    let done = 0;
+    let failedReason: Parameters<typeof alignmentFailureMessage>[0];
+    try {
+      for (const song of alignable) {
+        try {
+          const result = await alignSavedSong(song.id, getDeviceId());
+          if (result.aligned) {
+            done++;
+            setSongs((current) => current?.map((item) => (item.id === song.id ? { ...item, wordsAligned: true } : item)) ?? current);
+          } else if (result.reason === "not_configured" || result.reason === "auth_failed" || result.reason === "quota_exceeded") {
+            // These affect every song, so stop instead of failing the rest one by one.
+            failedReason = result.reason;
+            break;
+          }
+        } catch (error) {
+          console.error("[library] Word alignment failed:", error);
+        }
+      }
+    } finally {
+      setAligningAll(false);
+    }
+    if (failedReason) toast.error(alignmentFailureMessage(failedReason));
+    else if (done === alignable.length) toast.success(`Aligned words for ${done} song${done === 1 ? "" : "s"}.`);
+    else toast.warning(`Aligned ${done} of ${alignable.length} songs. The rest couldn’t be matched.`);
+  };
 
   const loadSongs = useCallback(async (query: string, order: LibrarySort): Promise<boolean> => {
     const normalizedQuery = normalizeSongSearch(query);
@@ -155,6 +189,18 @@ function LibraryPage() {
         <p className="mt-1.5 text-sm text-muted-foreground sm:mt-2 sm:text-base">Your library is linked to this browser.</p>
 
         <PlaylistsSection />
+
+        {alignable.length > 0 && (
+          <button
+            type="button"
+            onClick={alignAll}
+            disabled={aligningAll}
+            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-glass-border px-3 py-2 text-xs font-semibold text-foreground hover:bg-glass disabled:opacity-60 sm:text-sm"
+          >
+            {aligningAll ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <AudioLines className="size-4" aria-hidden />}
+            {aligningAll ? "Aligning words…" : `Align words for ${alignable.length} song${alignable.length === 1 ? "" : "s"}`}
+          </button>
+        )}
 
         <details className="mt-4 rounded-2xl border border-glass-border bg-background/35">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/60">

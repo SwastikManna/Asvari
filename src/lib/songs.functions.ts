@@ -10,6 +10,8 @@ const SongInput = DeviceInput.extend({ id: z.string().uuid() });
 export interface LibrarySong extends Song {
   lineCount: number;
   bpm: number | null;
+  /** True when the saved lyrics already have word timings measured from the audio. */
+  wordsAligned?: boolean;
 }
 
 export type LibrarySort = "newest" | "oldest" | "title";
@@ -42,6 +44,7 @@ export const listSongsFn = createServerFn({ method: "POST" })
     return ((rows ?? []) as import("./songs.server").SongRow[]).map((r) => ({
       ...toSong(r, ""),
       lineCount: (r.lyrics as { lines?: unknown[] } | null)?.lines?.length ?? 0,
+      wordsAligned: (r.lyrics as { wordTimingSource?: string } | null)?.wordTimingSource === "audio-aligned",
       bpm: (r.lyrics as { bpm?: number; beatGrid?: { bpm?: number } } | null)?.beatGrid?.bpm
         ?? (r.lyrics as { bpm?: number } | null)?.bpm
         ?? null,
@@ -74,6 +77,7 @@ export const listSongsPageFn = createServerFn({ method: "POST" })
       songs: pageRows.slice(0, data.limit).map((row) => ({
         ...toSong(row, ""),
         lineCount: (row.lyrics as { lines?: unknown[] } | null)?.lines?.length ?? 0,
+        wordsAligned: (row.lyrics as { wordTimingSource?: string } | null)?.wordTimingSource === "audio-aligned",
         bpm: (row.lyrics as { bpm?: number; beatGrid?: { bpm?: number } } | null)?.beatGrid?.bpm
           ?? (row.lyrics as { bpm?: number } | null)?.bpm
           ?? null,
