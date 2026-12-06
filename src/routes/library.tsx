@@ -56,6 +56,27 @@ function statusLabel(song: LibrarySong) {
   return "Not analyzed yet";
 }
 
+/** Placeholder rows shown while the library loads, so the page doesn't jump when songs arrive. */
+function LibrarySkeleton() {
+  return (
+    <div role="status" aria-live="polite" className="mt-6 sm:mt-10">
+      <span className="sr-only">Loading your library…</span>
+      <ul aria-hidden className="divide-y divide-glass-border/60">
+        {[0, 1, 2, 3, 4].map((row) => (
+          <li key={row} className="flex animate-pulse items-center gap-3 py-3 sm:gap-4 sm:py-4">
+            <div className="size-12 shrink-0 rounded-xl bg-glass sm:size-14" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="h-4 w-1/2 rounded bg-glass" />
+              <div className="h-3 w-1/3 rounded bg-glass" />
+            </div>
+            <div className="hidden h-3 w-10 rounded bg-glass sm:block" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function LibraryPage() {
   const navigate = useNavigate();
   const [songs, setSongs] = useState<LibrarySong[] | null>(null);
@@ -292,7 +313,7 @@ function LibraryPage() {
             </button>
           </div>
         )}
-        {!songs && !error && <p className="mt-10 text-muted-foreground">Loading…</p>}
+        {!songs && !error && <LibrarySkeleton />}
 
         {songs && songs.length === 0 && appliedSearch && (
           <div className="mt-12 flex flex-col items-center text-center sm:mt-16">
