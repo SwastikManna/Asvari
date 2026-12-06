@@ -10,6 +10,8 @@ interface LyricLineProps {
   line: LyricLineType;
   wordTimingsReliable: boolean;
   isFullscreen: boolean;
+  /** Smaller type for the collapsed lyrics card. */
+  compact?: boolean;
   isActive: boolean;
   translationLanguage: string;
   scriptMode: LyricsScriptMode;
@@ -21,7 +23,7 @@ interface LyricLineProps {
   subscribeTime?: ((listener: (time: number) => void) => () => void) | undefined;
 }
 
-export function LyricLine({ line, wordTimingsReliable, isFullscreen, isActive, distance, onSeek, subscribeTime, translationLanguage, scriptMode, translationDisplay }: LyricLineProps) {
+export function LyricLine({ line, wordTimingsReliable, isFullscreen, compact = false, isActive, distance, onSeek, subscribeTime, translationLanguage, scriptMode, translationDisplay }: LyricLineProps) {
   const [time, setTime] = useState(line.start);
   const frame = useRef(0);
 
@@ -34,7 +36,9 @@ export function LyricLine({ line, wordTimingsReliable, isFullscreen, isActive, d
     });
   }, [isActive, subscribeTime]);
 
-  const opacity = isActive ? 1 : Math.max(0.14, 0.5 - distance * 0.09);
+  // Lines that are not playing are dimmed, but never below 45% so they stay readable
+  // on the dark background no matter how far away (earlier or later) they are.
+  const opacity = isActive ? 1 : Math.max(0.45, 0.72 - distance * 0.06);
   const hasWords = wordTimingsReliable && Boolean(line.words?.length);
   const translation = line.translations?.[translationLanguage]?.trim();
   const romanization = line.romanization?.trim();
@@ -51,10 +55,14 @@ export function LyricLine({ line, wordTimingsReliable, isFullscreen, isActive, d
       onClick={() => onSeek(line.start)}
       aria-current={isActive ? "true" : undefined}
       className={cn(
-        "block w-full cursor-pointer text-balance px-1 py-3 text-left font-display leading-tight",
-        isFullscreen ? "text-lg transition-all duration-500 ease-out sm:text-xl md:text-2xl lg:text-[2.25rem]" : "text-xl transition-all duration-500 ease-out sm:text-2xl md:text-4xl lg:text-[2.75rem]",
+        "block w-full cursor-pointer text-balance px-1 py-3 text-left font-display leading-tight text-foreground",
+        compact
+          ? "text-lg transition-all duration-500 ease-out sm:text-xl md:text-2xl"
+          : isFullscreen
+            ? "text-lg transition-all duration-500 ease-out sm:text-xl md:text-2xl lg:text-[2.25rem]"
+            : "text-xl transition-all duration-500 ease-out sm:text-2xl md:text-4xl lg:text-[2.75rem]",
         "hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-0",
-        isActive ? "scale-[1.02] font-semibold" : "font-medium blur-[0.3px]",
+        isActive ? "scale-[1.02] font-semibold" : "font-medium",
       )}
       style={{ opacity, transformOrigin: "left center" }}
     >
@@ -93,7 +101,7 @@ export function LyricLine({ line, wordTimingsReliable, isFullscreen, isActive, d
             progress={(time - line.start) / Math.max(0.001, line.end - line.start)}
           />
         ) : (
-          <span className={isActive ? "text-foreground" : undefined}>{primaryText}</span>
+          <span className="text-foreground">{primaryText}</span>
         )}
         {showTranslation && (
           <span className={`mt-1 block animate-in fade-in-0 duration-300 font-normal leading-snug tracking-normal transition-opacity font-sans text-[0.55em] text-muted-foreground ${isActive ? "opacity-90" : "opacity-75"}`}>

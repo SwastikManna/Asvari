@@ -13,7 +13,7 @@ export function LyricWord({ word, progress }: LyricWordProps) {
 
   return (
     <span className="relative mr-[0.28em] inline-block whitespace-pre">
-      <span className={cn("text-foreground/35")}>{word.text}</span>
+      <span className={cn("text-foreground/50")}>{word.text}</span>
       <span
         aria-hidden
         className="absolute inset-0 overflow-hidden text-primary transition-[clip-path] duration-100 ease-linear"
