@@ -80,7 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     return {
       meta: [
         { charSet: "utf-8" },
-        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
         { title: "Asvari" },
         { name: "description", content: "Turn your music into a living lyric experience." },
         { property: "og:title", content: "Asvari — Follow every lyric. In any script." },
