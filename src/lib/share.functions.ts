@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { DeviceIdSchema } from "@/lib/device-id-schema";
 import type { Song } from "@/types/song";
 import type { Lyrics } from "@/types/lyrics";
 
 /** Owner turns public sharing on or off for one song. */
 export const setSongSharedFn = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
-    z.object({ deviceId: z.string().min(8).max(100), id: z.string().uuid(), shared: z.boolean() }).parse(d),
+    z.object({ deviceId: DeviceIdSchema, id: z.string().uuid(), shared: z.boolean() }).parse(d),
   )
   .handler(async ({ data }) => {
     const { admin } = await import("./songs.server");
@@ -23,7 +24,7 @@ export const setSongSharedFn = createServerFn({ method: "POST" })
   });
 
 export const getSongSharedFn = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ deviceId: z.string().min(8).max(100), id: z.string().uuid() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ deviceId: DeviceIdSchema, id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
     const { admin } = await import("./songs.server");
     const db = await admin();
@@ -40,7 +41,7 @@ export const getSongSharedFn = createServerFn({ method: "POST" })
 export const getPublicSongFn = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }): Promise<{ song: Song; lyrics: Lyrics | null } | null> => {
-    const { admin, signedUrl, toSong } = await import("./songs.server");
+    const { admin, PUBLIC_SIGNED_URL_TTL, signedUrlForRow, toSong } = await import("./songs.server");
     const db = await admin();
     const { data: found, error } = await db
       .from("songs")
@@ -51,7 +52,7 @@ export const getPublicSongFn = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     if (!found) return null;
     const row = found as unknown as import("./songs.server").SongRow;
-    const url = await signedUrl(row.file_path);
+    const url = await signedUrlForRow(row, PUBLIC_SIGNED_URL_TTL);
     const lyrics: Lyrics | null = row.lyrics
       ? {
           id: `lyrics_${row.id}`,

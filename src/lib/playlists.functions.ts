@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { DeviceIdSchema } from "@/lib/device-id-schema";
 import type { LibrarySong } from "@/lib/songs.functions";
 
 /**
  * Playlists are scoped to the same anonymous device id as songs. All access
  * goes through these server functions (the tables have no public policies).
  */
-const DeviceInput = z.object({ deviceId: z.string().min(8).max(100) });
+const DeviceInput = z.object({ deviceId: DeviceIdSchema });
 const PlaylistInput = DeviceInput.extend({ playlistId: z.string().uuid() });
 const Name = z.string().trim().min(1).max(80);
 

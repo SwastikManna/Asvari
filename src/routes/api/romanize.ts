@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { isDeviceId } from "@/lib/device-id";
+import { limitRequest } from "@/lib/rate-limit";
 
 const MODEL = "google/gemini-3.8-flash";
 
@@ -34,7 +36,9 @@ export const Route = createFileRoute("/api/romanize")({
         const input = (await request.json().catch(() => null)) as { id?: unknown; deviceId?: unknown } | null;
         const id = typeof input?.id === "string" ? input.id : "";
         const deviceId = typeof input?.deviceId === "string" ? input.deviceId : "";
-        if (!/^[0-9a-f-]{36}$/i.test(id) || deviceId.length < 8) return json({ error: "Invalid request." }, 400);
+        if (!/^[0-9a-f-]{36}$/i.test(id) || !isDeviceId(deviceId)) return json({ error: "Invalid request." }, 400);
+        const limited = limitRequest(request, deviceId, "ai");
+        if (limited) return limited;
 
         const { admin, getOwnedRow } = await import("@/lib/songs.server");
         const row = await getOwnedRow(id, deviceId);

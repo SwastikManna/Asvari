@@ -8,6 +8,8 @@
 - [x] Tests for the word-alignment matcher
 - [x] "Align words" for every older song from the Library
 
+- [x] Security hardening: opaque audio paths, strict library ids, shorter share links, rate limits and credit guards
+
 ## Next
 - [ ] Tests for the processing pipeline and the share-link player
 - [ ] Check the player on real phones (header and bottom bar are crowded on narrow screens)
@@ -15,4 +17,6 @@
 - [ ] Retry buttons for romanization and beat tracking when a step fails after upload
 - [x] Move browser storage keys to `asvari:*` with a copy-forward migration (old keys and old backups still work)
 - [ ] Move the public URL and social-card links to Asvari once the domain is changed in Lovable
+- [ ] Require sign-in for libraries (instead of an anonymous browser id) and add row-level security policies, which would remove the remaining shared-secret risk
+- [ ] Store rate-limit counters in the database so limits hold across server instances
 

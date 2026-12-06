@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { isDeviceId } from "@/lib/device-id";
+import { limitRequest } from "@/lib/rate-limit";
 import { languageName } from "@/lib/languages";
 
 const MODEL = "google/gemini-3.8-flash";
@@ -58,9 +60,11 @@ export const Route = createFileRoute("/api/translate")({
         const id = typeof input?.id === "string" ? input.id : "";
         const deviceId = typeof input?.deviceId === "string" ? input.deviceId : "";
         const targetLanguage = typeof input?.targetLanguage === "string" ? input.targetLanguage : "";
-        if (!/^[0-9a-f-]{36}$/i.test(id) || deviceId.length < 8 || !LANGUAGE_CODE.test(targetLanguage)) {
+        if (!/^[0-9a-f-]{36}$/i.test(id) || !isDeviceId(deviceId) || !LANGUAGE_CODE.test(targetLanguage)) {
           return json({ error: "Invalid translation request." }, 400);
         }
+        const limited = limitRequest(request, deviceId, "ai");
+        if (limited) return limited;
 
         const { admin, getOwnedRow } = await import("@/lib/songs.server");
         const row = await getOwnedRow(id, deviceId);

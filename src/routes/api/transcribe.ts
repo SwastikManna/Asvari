@@ -3,6 +3,8 @@ import { normalizeLyrics } from "@/lib/ai-transcription";
 import { AlignmentError, forceAlignLyricsToAudio } from "@/lib/forced-alignment";
 import type { SyncedLyrics } from "@/types/lyrics";
 import { MAX_SONG_FILE_BYTES, MAX_SONG_FILE_LABEL } from "@/lib/song-constraints";
+import { isDeviceId } from "@/lib/device-id";
+import { limitRequest } from "@/lib/rate-limit";
 
 const MODEL = "google/gemini-3.8-flash";
 
@@ -96,8 +98,13 @@ export const Route = createFileRoute("/api/transcribe")({
         const input = (await request.json().catch(() => null)) as { id?: unknown; deviceId?: unknown; action?: unknown } | null;
         const id = typeof input?.id === "string" ? input.id : "";
         const deviceId = typeof input?.deviceId === "string" ? input.deviceId : "";
-        if (!/^[0-9a-f-]{36}$/i.test(id) || deviceId.length < 8) return json({ error: "Invalid request." }, 400);
-        if (input?.action === "align") return alignSavedLyrics(id, deviceId, request);
+        if (!/^[0-9a-f-]{36}$/i.test(id) || !isDeviceId(deviceId)) return json({ error: "Invalid request." }, 400);
+        if (input?.action === "align") {
+          const limited = limitRequest(request, deviceId, "align");
+          return limited ?? alignSavedLyrics(id, deviceId, request);
+        }
+        const limited = limitRequest(request, deviceId, "ai");
+        if (limited) return limited;
 
         const key = process.env["LOVABLE_API_KEY"];
         if (!key) return json({ error: "AI is not configured." }, 500);
@@ -105,6 +112,11 @@ export const Route = createFileRoute("/api/transcribe")({
         const { admin, getOwnedRow, BUCKET } = await import("@/lib/songs.server");
         const row = await getOwnedRow(id, deviceId);
         if (!row) return json({ error: "Song not found." }, 404);
+        // Finished lyrics are never transcribed again, so repeat requests can't burn AI credits.
+        const finished = row.lyrics as SyncedLyrics | null;
+        if (row.processing_status === "READY" && Array.isArray(finished?.lines) && finished.lines.length > 0) {
+          return json({ lyrics: finished });
+        }
         const db = await admin();
         const setStatus = (processing_status: string, error_message: string | null = null) =>
           db.from("songs" as never).update({ processing_status, error_message } as never).eq("id", id);

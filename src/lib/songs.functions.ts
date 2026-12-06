@@ -1,10 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { DeviceIdSchema } from "@/lib/device-id-schema";
 import type { Song } from "@/types/song";
 import type { Lyrics } from "@/types/lyrics";
 import { normalizeSongSearch } from "@/lib/song-constraints";
 
-const DeviceInput = z.object({ deviceId: z.string().min(8).max(100) });
+const DeviceInput = z.object({ deviceId: DeviceIdSchema });
 const SongInput = DeviceInput.extend({ id: z.string().uuid() });
 
 export interface LibrarySong extends Song {
@@ -89,10 +90,10 @@ export const listSongsPageFn = createServerFn({ method: "POST" })
 export const getSongFn = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => SongInput.parse(d))
   .handler(async ({ data }): Promise<{ song: Song; lyrics: Lyrics | null } | null> => {
-    const { getOwnedRow, signedUrl, toSong } = await import("./songs.server");
+    const { getOwnedRow, signedUrlForRow, toSong } = await import("./songs.server");
     const row = await getOwnedRow(data.id, data.deviceId);
     if (!row) return null;
-    const url = await signedUrl(row.file_path);
+    const url = await signedUrlForRow(row);
     const lyrics: Lyrics | null = row.lyrics
       ? {
           id: `lyrics_${row.id}`,

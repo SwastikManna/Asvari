@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { DeviceIdSchema } from "@/lib/device-id-schema";
 
 /**
  * Links a signed-in account to a library id. The first sign-in claims the
@@ -9,7 +10,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
  */
 export const linkLibraryFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ deviceId: z.string().uuid() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ deviceId: DeviceIdSchema }).parse(d))
   .handler(async ({ data, context }): Promise<{ deviceId: string }> => {
     const { admin } = await import("./songs.server");
     const db = await admin();
@@ -20,6 +21,12 @@ export const linkLibraryFn = createServerFn({ method: "POST" })
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!existing) {
+      // A library that already belongs to another account can't be claimed a second time.
+      const { data: owner } = await db.from("user_libraries").select("user_id").eq("device_id", data.deviceId).maybeSingle();
+      if (owner && owner.user_id !== context.userId) {
+        throw new Error("This library is already linked to another account.");
+      }
+      if (owner) return { deviceId: data.deviceId };
       const { error: insertError } = await db
         .from("user_libraries")
         .insert({ user_id: context.userId, device_id: data.deviceId });

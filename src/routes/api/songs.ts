@@ -1,5 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MAX_SONG_FILE_BYTES, MAX_SONG_FILE_LABEL } from "@/lib/song-constraints";
+import { isDeviceId } from "@/lib/device-id";
+import { limitRequest } from "@/lib/rate-limit";
+
+/** Most songs one library can hold, so an open upload endpoint can't fill storage. */
+const MAX_SONGS_PER_LIBRARY = 200;
 
 const TYPES: Record<string, string> = {
   mp3: "audio/mpeg",
@@ -34,7 +39,9 @@ export const Route = createFileRoute("/api/songs")({
         const file = form.get("file");
         const deviceId = String(form.get("deviceId") ?? "");
         const duration = Number(form.get("duration") ?? 0);
-        if (deviceId.length < 8 || deviceId.length > 100) return json({ error: "Invalid request." }, 400);
+        if (!isDeviceId(deviceId)) return json({ error: "Invalid request." }, 400);
+        const limited = limitRequest(request, deviceId, "upload");
+        if (limited) return limited;
         if (!(file instanceof File) || file.size === 0) return json({ error: "No audio file received." }, 400);
         if (file.size > MAX_SONG_FILE_BYTES) return json({ error: `This file is too large (max ${MAX_SONG_FILE_LABEL}).` }, 413);
         const ext = file.name.toLowerCase().split(".").pop() ?? "";
@@ -43,8 +50,13 @@ export const Route = createFileRoute("/api/songs")({
 
         const { admin, BUCKET } = await import("@/lib/songs.server");
         const db = await admin();
+        const { count } = await db.from("songs" as never).select("id", { count: "exact", head: true }).eq("device_id", deviceId);
+        if ((count ?? 0) >= MAX_SONGS_PER_LIBRARY) {
+          return json({ error: `This library is full (max ${MAX_SONGS_PER_LIBRARY} songs). Delete some songs to add more.` }, 409);
+        }
         const id = crypto.randomUUID();
-        const path = `${deviceId}/${id}.${ext}`;
+        // The path must not contain the library id: signed links include it.
+        const path = `audio/${id}.${ext}`;
 
         const { error: upErr } = await db.storage
           .from(BUCKET)

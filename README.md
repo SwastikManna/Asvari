@@ -33,3 +33,13 @@ Browser storage uses `asvari:*` keys. Values saved under the earlier `lyricflow:
 Asvari transcribes a song, then can send the saved audio and transcript to ElevenLabs Forced Alignment to locate each word in the recording. Add `ELEVENLABS_API_KEY` as a server-side secret in Lovable Cloud (or your local server environment) to enable word-by-word highlighting. Keep it server-side; do not use a `VITE_` prefix.
 
 The alignment request sends the uploaded audio and lyrics to ElevenLabs and uses the account associated with that key; usage follows that account's pricing. Without the key, the player stays in line-level timing and offers an alignment button for existing songs. Word timing is shown only when the aligner returns timings that match the transcript.
+
+## Security model
+
+Songs and playlists belong to an anonymous library id kept in the browser (or to a signed-in account that linked it). That id is the credential for the library, so the server treats it as a secret:
+
+- Only well-formed random ids are accepted, and the id is never sent back inside song data or stored in audio file paths. Older uploads are moved to `audio/<song id>` the first time a link to them is created.
+- Links to a shared song's audio expire after an hour (the owner's own links last six hours), so unsharing takes effect quickly.
+- A library that is already linked to one account can't be claimed by another.
+- Uploads, transcription, romanization, translation and word alignment are rate limited per library and per network address, a library holds at most 200 songs, and a song whose lyrics are finished is never transcribed again. The limiter keeps its counts in server memory, so it is a brake on abuse rather than an exact global quota.
+- Anyone who has a library's backup file or id can use and delete that library. For stronger guarantees, sign in so the library is tied to an account.
