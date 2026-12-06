@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import type { LyricsScriptMode, TranslationDisplayMode } from "./LyricLine";
 
 const pillBase =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60";
+  "inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 sm:h-9 sm:px-3";
 
 interface ScriptToggleProps {
   mode: LyricsScriptMode;
@@ -75,7 +75,7 @@ export function SyncChip({ aligned, needsAlignment, loading, onAlign }: SyncChip
       disabled={loading}
       aria-label="Align words to the recording"
       title="Line sync only. Align the words to the recording for word-by-word highlighting."
-      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-70"
+      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-70 sm:h-9 sm:px-3"
     >
       {loading ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> : <AudioLines className="size-3.5" aria-hidden />}
       <span className="hidden sm:inline">{loading ? "Aligning…" : "Align words"}</span>
@@ -101,7 +101,7 @@ export function TranslationMenu({ language, onLanguageChange, display, onDisplay
         <button
           type="button"
           aria-label="Translation options"
-          className="inline-flex h-9 items-center gap-2 rounded-full border border-glass-border bg-background/50 px-3 text-sm font-medium text-foreground/80 transition-colors hover:bg-glass hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 data-[state=open]:bg-glass data-[state=open]:text-foreground"
+          className="inline-flex h-8 items-center gap-2 rounded-full border border-glass-border bg-background/50 px-2.5 text-sm font-medium text-foreground/80 transition-colors hover:bg-glass hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 data-[state=open]:bg-glass data-[state=open]:text-foreground sm:h-9 sm:px-3"
         >
           <Globe className="size-3.5" aria-hidden />
           <span className="hidden sm:inline">Translation</span>
