@@ -1,3 +1,4 @@
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 import { listSongsPage } from "@/api/songs";
 import type { LibrarySong } from "@/lib/songs.functions";
 
@@ -13,8 +14,8 @@ export interface QueueItem {
   duration: number;
 }
 
-const QUEUE_KEY = "lyricflow:queue";
-const AUTOPLAY_KEY = "lyricflow:autoplay";
+const QUEUE_KEY = STORAGE_KEYS.queue;
+const AUTOPLAY_KEY = STORAGE_KEYS.autoplay;
 
 function toItem(song: LibrarySong): QueueItem {
   return { id: song.id, title: song.title, artist: song.artist, duration: song.duration };

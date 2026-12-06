@@ -1,3 +1,10 @@
+import {
+  LEGACY_LIBRARY_BACKUP_FORMAT,
+  LEGACY_STORAGE_KEYS,
+  LIBRARY_BACKUP_FORMAT,
+  readWithLegacy,
+  STORAGE_KEYS,
+} from "@/lib/storage-keys";
 import type { Song, SongStatus, ProcessingStatus } from "@/types/song";
 import type { Lyrics } from "@/types/lyrics";
 import { alignmentFailureMessage, alignSavedSong, transcribeSavedSong } from "@/lib/ai-transcription";
@@ -20,11 +27,11 @@ import {
  * to this browser through an anonymous device id (no sign-in yet).
  */
 
-const DEVICE_KEY = "lyricflow:device";
+const DEVICE_KEY = STORAGE_KEYS.device;
 
 export function getDeviceId(): string {
   if (typeof window === "undefined") return "";
-  let id = window.localStorage.getItem(DEVICE_KEY);
+  let id = readWithLegacy(window.localStorage, DEVICE_KEY, LEGACY_STORAGE_KEYS.device);
   if (!id) {
     id = crypto.randomUUID();
     window.localStorage.setItem(DEVICE_KEY, id);
@@ -108,8 +115,6 @@ export async function listSongsPage(input: {
   return listSongsPageFn({ data: { deviceId: getDeviceId(), ...input } });
 }
 
-const LIBRARY_BACKUP_FORMAT = "lyricflow-library-access";
-
 /** Downloads the browser-linked library identifier so access can be restored elsewhere. */
 export function downloadLibraryAccessBackup() {
   const deviceId = getDeviceId();
@@ -135,7 +140,7 @@ export async function readLibraryAccessBackup(file: File): Promise<string> {
   if (typeof value !== "object" || value === null) throw new Error("Invalid library backup.");
   const backup = value as Record<string, unknown>;
   if (
-    backup["format"] !== LIBRARY_BACKUP_FORMAT ||
+    (backup["format"] !== LIBRARY_BACKUP_FORMAT && backup["format"] !== LEGACY_LIBRARY_BACKUP_FORMAT) ||
     backup["version"] !== 1 ||
     typeof backup["deviceId"] !== "string" ||
     !/^[0-9a-f-]{36}$/i.test(backup["deviceId"])

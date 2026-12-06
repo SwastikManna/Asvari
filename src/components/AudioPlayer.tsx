@@ -20,6 +20,7 @@ import { getDeviceId, setSongDuration } from "@/api/songs";
 import { alignmentFailureMessage, alignSavedSong } from "@/lib/ai-transcription";
 import { romanizeSavedSong } from "@/lib/ai-romanization";
 import { translateSavedSong } from "@/lib/ai-translation";
+import { LEGACY_STORAGE_KEYS, readWithLegacy, STORAGE_KEYS } from "@/lib/storage-keys";
 import type { Song } from "@/types/song";
 import type { SyncedLyrics } from "@/types/lyrics";
 import type { LyricsScriptMode, TranslationDisplayMode } from "./LyricLine";
@@ -65,11 +66,11 @@ export function AudioPlayer({ song, lyrics, shared }: AudioPlayerProps) {
   const [queue, setQueueItems] = useState<QueueItem[]>([]);
   const [autoAdvance, setAutoAdvanceState] = useState(true);
   useEffect(() => {
-    setAutoAdvanceState(window.localStorage.getItem("lyricflow:auto-advance") !== "0");
+    setAutoAdvanceState(readWithLegacy(window.localStorage, STORAGE_KEYS.autoAdvance, LEGACY_STORAGE_KEYS.autoAdvance) !== "0");
   }, []);
   const setAutoAdvance = (value: boolean) => {
     setAutoAdvanceState(value);
-    window.localStorage.setItem("lyricflow:auto-advance", value ? "1" : "0");
+    window.localStorage.setItem(STORAGE_KEYS.autoAdvance, value ? "1" : "0");
   };
   useEffect(() => {
     let cancelled = false;

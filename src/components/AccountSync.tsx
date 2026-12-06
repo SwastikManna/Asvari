@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getDeviceId, restoreLibraryAccess } from "@/api/songs";
 import { linkLibraryFn } from "@/lib/account.functions";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 /** After sign-in, points this browser at the account's library (once per session). */
 export function AccountSync() {
@@ -9,7 +10,7 @@ export function AccountSync() {
     const sync = async () => {
       const { data } = await supabase.auth.getUser();
       if (!data.user) return;
-      const key = `lyricflow:linked:${data.user.id}`;
+      const key = `${STORAGE_KEYS.linkedPrefix}${data.user.id}`;
       if (window.sessionStorage.getItem(key)) return;
       try {
         const current = getDeviceId();

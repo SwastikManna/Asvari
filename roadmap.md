@@ -13,5 +13,6 @@
 - [ ] Check the player on real phones (header and bottom bar are crowded on narrow screens)
 - [ ] Keyboard and screen-reader pass over the lyrics view and the player menus
 - [ ] Retry buttons for romanization and beat tracking when a step fails after upload
-- [ ] Move the public URL, social-card links and `lyricflow:*` storage keys to Asvari together with a migration, so nobody loses their library
+- [x] Move browser storage keys to `asvari:*` with a copy-forward migration (old keys and old backups still work)
+- [ ] Move the public URL and social-card links to Asvari once the domain is changed in Lovable
 

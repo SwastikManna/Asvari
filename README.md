@@ -26,7 +26,7 @@ The app stores uploaded tracks and lyrics in Supabase. Configure the Supabase en
 | `ELEVENLABS_API_KEY` | Optional. Word-by-word timing (see below) |
 | `LOVABLE_CRON_SECRET` | Scheduled jobs |
 
-Some browser storage keys and the published domain still use the earlier `lyricflow` name. Leave them: renaming the keys would disconnect people from the libraries stored in their browsers.
+Browser storage uses `asvari:*` keys. Values saved under the earlier `lyricflow:*` names (above all the device id that links a browser to its library) are copied over on first read, and old `lyricflow-library-access` backup files still restore. The published domain and social-card links still use `lyricflow-swastik.lovable.app` until the domain is changed in Lovable.
 
 ## Audio-based word timing
 
