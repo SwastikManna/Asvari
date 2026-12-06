@@ -118,6 +118,16 @@
     font-family: var(--font-display);
     letter-spacing: -0.02em;
   }
+
+  /*
+   * Keyboard focus fallback: any control that doesn't draw its own focus style still
+   * gets a visible ring. Components that set their own (focus-visible:ring-*) keep it,
+   * because their utility classes load after this base rule.
+   */
+  :where(a, button, summary, input, select, textarea, [role="button"], [role="slider"], [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
 /*
